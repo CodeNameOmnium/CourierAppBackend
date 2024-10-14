@@ -41,17 +41,21 @@ const db = admin.firestore();
  */
 
 router.get("/dashboard", async(req:any,res:any) => {
-       //? active drivers, customers
-       //?all time drivers
-       //deliveries today, pending request
        const ACur = await AdminService.ActiveCourier();
        const ACus = await AdminService.ActiveCustomers();
        const AllCur = await AdminService.AllCourier();
        const compDeliveries = await AdminService.DeliveriesCompleteToday();
        const AllCompDeliveries = await AdminService.AllCompDeliveries();
        const pendDeliveries = await AdminService.PendingDelivery();
-       const responsData = {ACur,ACus,AllCur,compDeliveries,AllCompDeliveries,pendDeliveries};
-       res.json({"Dashboard Json": responsData});
+       const responseData = {
+                  "ActiveCouriers": ACur.activeCouriersCount, 
+                  "AllCouriers": AllCur.allCouriersCount,
+                  "ActiveCustomers": ACus.count, 
+                  "TodayCompleted Deliveries": compDeliveries.count, 
+                  "AllCompleted Deliveries": AllCompDeliveries.count, 
+                  "PendingDeliveries": pendDeliveries.count 
+          };
+       res.json(responseData);
 })
 
 router.delete("/admin/courier/:id", async(req:any,res:any) => {

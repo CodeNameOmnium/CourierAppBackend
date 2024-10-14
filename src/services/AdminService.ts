@@ -4,7 +4,6 @@ import verifyToken from "../middleware/verifyToken";
 import verifyAdmin from "../middleware/verifyAdmin";
 import { UserRoles } from "../constants/UserRoles";
 import { DeliveryStatusEnum } from "../constants/StatusConstants";
-import { count } from "console";
 
 const router = express.Router();
 router.use(verifyToken, verifyAdmin);
@@ -21,7 +20,7 @@ const AdminService = {
       const snapshot = await couriersQuery.get();
       const activeCouriersCount = snapshot.size; // Aktif kurye sayısını al
 
-      return { "Active Courier": activeCouriersCount };
+      return { activeCouriersCount };
     } catch (error) {
       console.error("Error fetching active couriers:", error);
       return { error: "Error fetching active couriers" };
@@ -34,9 +33,9 @@ const AdminService = {
       const couriersQuery = couriersRef
         .where("role", "==", UserRoles.COURIER);
       const snapshot = await couriersQuery.get();
-      const activeCouriersCount = snapshot.size; // All kurye sayısını al
+      const allCouriersCount = snapshot.size; // All kurye sayısını al
 
-      return { "All Courier": activeCouriersCount };
+      return { allCouriersCount };
     } catch (error) {
       console.error("Error fetching active couriers:", error);
       return { error: "Error fetching all couriers" };
@@ -52,7 +51,7 @@ const AdminService = {
         const snapshot = await activeCustomersQuery.get();
         const count = snapshot.size; // Aktif müşteri sayısını al
 
-        return ({ "Active Customers": count });
+        return ({ count });
     } catch (error) {
         console.error('Error fetching active customers:', error);
         return ({ error: 'Internal server error' });
@@ -76,7 +75,7 @@ const AdminService = {
         const snapshot = await compDeliveriesQuery.get();
         const count = snapshot.size; // Bugün tamamlanan teslimat sayısını al
 
-        return({ completedDeliveriesCount: count });
+        return({ count });
     } catch (error) {
         console.error('Error fetching today\'s completed deliveries:', error);
         return({ error: 'Internal server error' });
@@ -91,7 +90,7 @@ const AdminService = {
         const snapshot = await compDeliveriesQuery.get();
         const count = snapshot.size;
 
-        return ({allCompletedDeliveries: count});
+        return ({ count });
     } catch (error) {
         console.error('Error fetching today\'s completed deliveries:', error);
         return({ error: 'Internal server error' });
@@ -102,14 +101,14 @@ const AdminService = {
     try {
         const deliveriesRef = db.collection('deliveries');
         const pendDeliveriesQuery = deliveriesRef
-            .where('status', '==', DeliveryStatusEnum.ASSIGNED);
+            .where('status', '==', DeliveryStatusEnum.CREATED);
 
         const snapshot = await pendDeliveriesQuery.get();
         const count = snapshot.size;
-        return ({pendDeliveriesQuery:count}); // Return the count of pending delivery requests
+        return ({ count }); // Return the count of pending delivery requests
     } catch (error) {
         console.error('Error fetching pending deliveries:', error);
-        return(error);
+        return({ error: 'Internal server error' });
     }
   }
 };
