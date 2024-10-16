@@ -1,9 +1,12 @@
 import express, { Request, Response } from "express";
-import admin from "firebase-admin";
+import admin, {auth}  from "firebase-admin";
 import verifyToken from "../middleware/verifyToken";
 import verifyAdmin from "../middleware/verifyAdmin";
 import { UserRoles } from "../constants/UserRoles";
 import { DeliveryStatusEnum } from "../constants/StatusConstants";
+import { UserSchema } from "../constants/Schemas";
+import { Collections } from "../constants/Collections";
+import { Auth } from "firebase-admin/lib/auth/auth";
 
 const router = express.Router();
 router.use(verifyToken, verifyAdmin);
@@ -110,7 +113,22 @@ const AdminService = {
         console.error('Error fetching pending deliveries:', error);
         return({ error: 'Internal server error' });
     }
-  }
+  },
+
+  DeleteCourier: async (uid:string): Promise<UserSchema | null>  => {
+    try {
+      const CourierRef = db.collection(Collections.USERS).doc(uid);
+      
+      const CourierAccount = await CourierRef.get();
+      const Courier = CourierAccount.data() as UserSchema;
+      await admin.auth().deleteUser(uid);
+      await CourierRef.delete();
+      return Courier;
+    } catch (error) {
+      console.error("Error deleting Courier:", error);
+      return null;
+    }
+  } 
 };
 
 export default AdminService;

@@ -1,5 +1,5 @@
 import express, { Request, response, Response } from "express";
-import admin from 'firebase-admin';
+import admin from "firebase-admin";
 import verifyToken from "../middleware/verifyToken";
 import verifyAdmin from "../middleware/verifyAdmin";
 import { UserRoles } from "../constants/UserRoles";
@@ -40,26 +40,51 @@ const db = admin.firestore();
  *                   description: Error message
  */
 
-router.get("/dashboard", async(req:any,res:any) => {
-       const ACur = await AdminService.ActiveCourier();
-       const ACus = await AdminService.ActiveCustomers();
-       const AllCur = await AdminService.AllCourier();
-       const compDeliveries = await AdminService.DeliveriesCompleteToday();
-       const AllCompDeliveries = await AdminService.AllCompDeliveries();
-       const pendDeliveries = await AdminService.PendingDelivery();
-       const responseData = {
-                  "ActiveCouriers": ACur.activeCouriersCount, 
-                  "AllCouriers": AllCur.allCouriersCount,
-                  "ActiveCustomers": ACus.count, 
-                  "TodayCompleted Deliveries": compDeliveries.count, 
-                  "AllCompleted Deliveries": AllCompDeliveries.count, 
-                  "PendingDeliveries": pendDeliveries.count 
-          };
-       res.json(responseData);
-})
+router.get("/dashboard", async (req: any, res: any) => {
+  const ACur = await AdminService.ActiveCourier();
+  const ACus = await AdminService.ActiveCustomers();
+  const AllCur = await AdminService.AllCourier();
+  const compDeliveries = await AdminService.DeliveriesCompleteToday();
+  const AllCompDeliveries = await AdminService.AllCompDeliveries();
+  const pendDeliveries = await AdminService.PendingDelivery();
+  const responseData = {
+    ActiveCouriers: ACur.activeCouriersCount,
+    AllCouriers: AllCur.allCouriersCount,
+    ActiveCustomers: ACus.count,
+    "TodayCompleted Deliveries": compDeliveries.count,
+    "AllCompleted Deliveries": AllCompDeliveries.count,
+    PendingDeliveries: pendDeliveries.count,
+  };
+  res.json(responseData);
+});
 
-router.delete("/admin/courier/:id", async(req:any,res:any) => {
-       
-})
+/**
+ * @swagger
+ * /admin/courier/{id}:
+ *   delete:
+ *     summary: Delete a courier by ID
+ *     security:
+ *       - bearerAuth: []  # Bearer token authentication kullanıyorsanız
+ *     tags:
+ *       - Admin
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: ID of the courier to delete
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Courier deleted successfully
+ *       404:
+ *         description: Courier not found
+ *       500:
+ *         description: Internal server error
+ */
+router.delete("/courier/:id", async (req: any, res: any) => {
+  const CourierDelete = await AdminService.DeleteCourier(req.params.id);
+  res.json(CourierDelete);
+});
 
 export default router;
