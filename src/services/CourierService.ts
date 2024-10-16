@@ -124,8 +124,10 @@ const CourierService = {
   ): Promise<UserSchema | null> => {
     try {
       const courier = UserService.updateUser(courierId, {
-        location: location,
-        lastStatusUpdated: admin.firestore.FieldValue.serverTimestamp(),
+        location: {
+          lastUpdated: admin.firestore.FieldValue.serverTimestamp(),
+          ...location,
+        },
       });
       return courier;
     } catch (error) {

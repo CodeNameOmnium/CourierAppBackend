@@ -194,7 +194,6 @@ router.get("/all-deliveries", async (req: any, res: any) => {
  *         description: Internal server error
  *
  */
-
 router.put("/update-location", async (req: any, res: any) => {
   try {
     const location: { latitude: number; longitude: number } = req.body.location;
