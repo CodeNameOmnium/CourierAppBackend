@@ -51,8 +51,8 @@ router.get("/dashboard", async (req: any, res: any) => {
     ActiveCouriers: ACur.activeCouriersCount,
     AllCouriers: AllCur.allCouriersCount,
     ActiveCustomers: ACus.count,
-    "TodayCompleted Deliveries": compDeliveries.count,
-    "AllCompleted Deliveries": AllCompDeliveries.count,
+    TodayCompletedDeliveries: compDeliveries.count,
+    AllCompletedDeliveries: AllCompDeliveries.count,
     PendingDeliveries: pendDeliveries.count,
   };
   res.json(responseData);
