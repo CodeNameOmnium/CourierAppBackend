@@ -86,7 +86,9 @@ app.use("/admin", adminRoutes);
 // Root Endpoint
 app.get("/", (req: Request, res: Response) => {
   res.send(
-    "Courier Express Backend is Running! go to <a href='http://localhost:5000/api-docs'>Swagger /api-docs </a>for more info"
+    "Courier Express Backend is Running! go to <a href='" +
+      (process.env.DEV_URL || "http://localhost:5000") +
+      "/api-docs'>Swagger /api-docs </a>for more info"
   );
 });
 
