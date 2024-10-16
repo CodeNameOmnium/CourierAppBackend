@@ -46,7 +46,7 @@ router.post("/discard/:id", async (req: any, res: any) => {
       deliveryId
     );
 
-    res.status(201).json({ delivery });
+    res.status(201).json(delivery);
   } catch (error: any) {
     res.status(500).json({ error: "Internal server error" });
   }
@@ -106,7 +106,7 @@ router.put("/update-delivery-status/:id", async (req: any, res: any) => {
       status
     );
     if (updatedDelivery) {
-      res.status(201).json({ delivery: updatedDelivery });
+      res.status(201).json(updatedDelivery);
     } else {
       res.status(400).json({ error: "Delivery not updated" });
     }
@@ -145,7 +145,7 @@ router.get("/all-deliveries", async (req: any, res: any) => {
     const courierId = req.user.user_id;
     const deliveries = await CourierService.getAssignedDeliveries(courierId);
 
-    res.status(200).json({ deliveries });
+    res.status(200).json(deliveries);
   } catch (error: any) {
     console.error("Error fetching deliveries:", error);
     res.status(500).json({ error: error.message });
@@ -194,7 +194,6 @@ router.get("/all-deliveries", async (req: any, res: any) => {
  *         description: Internal server error
  *
  */
-
 router.put("/update-location", async (req: any, res: any) => {
   try {
     const location: { latitude: number; longitude: number } = req.body.location;

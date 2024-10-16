@@ -83,7 +83,7 @@ router.get("/delivery/:id", async (req: any, res: any) => {
       return res.status(404).json({ error: "Delivery not found" });
     }
 
-    res.status(200).json({ delivery });
+    res.status(200).json(delivery);
   } catch (error: any) {
     console.error("Error retrieving delivery:", error);
     res.status(500).json({ error: error.message });
@@ -153,7 +153,7 @@ router.post("/delivery/create", async (req: any, res: any) => {
       customerId,
       deliveryData
     );
-    res.status(201).json({ delivery });
+    res.status(201).json(delivery);
   } catch (error: any) {
     console.error("Error creating delivery:", error);
     res.status(500).json({ error: error.message });
@@ -228,7 +228,7 @@ router.delete("/delivery/:id", async (req: any, res: any) => {
     }
     const delivery = await CustomerService.deleteDelivery(deliveryId);
     if (delivery) {
-      res.status(201).json({ delivery });
+      res.status(201).json(delivery);
     } else {
       res.status(400).json({ error: "Delivery not deleted" });
     }
@@ -333,7 +333,7 @@ router.put("/delivery/update/:id", async (req: any, res: any) => {
     );
 
     if (updatedDelivery) {
-      res.status(200).json({ delivery: updatedDelivery });
+      res.status(200).json(updatedDelivery);
     } else {
       res.status(400).json({ error: "Delivery not updated" });
     }
@@ -411,7 +411,7 @@ router.get("/delivery/auto-assign/:id", async (req: any, res: any) => {
     const courierId: string = req.params.id;
     const newDeliveryData = await CustomerService.findBestCourier(courierId);
     if (newDeliveryData) {
-      res.status(201).json({ newDeliveryData });
+      res.status(201).json(newDeliveryData);
     } else {
       res.status(404).json({ error: "Delivery not assigned" });
     }
