@@ -201,7 +201,7 @@ const CustomerService = {
       // Query to find couriers with status NONASSIGNED (status code 2), ordered by lastStatusUpdated (oldest first)
       const availableCouriersSnapshot = await usersRef
         .where("role", "==", UserRoles.COURIER)
-        .where("assignable", "==", true)
+        .where("assignability", "==", true)
         .orderBy("lastStatusUpdated", "asc") // Order by lastStatusUpdated (oldest first)
         .limit(1)
         .get();
