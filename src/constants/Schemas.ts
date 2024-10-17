@@ -21,7 +21,7 @@ export interface UserSchema extends Request {
   phone: string;
   approved: boolean;
   role: UserRoles;
-  deliveryAssignable?: boolean;
+  assignable?: boolean;
   lastStatusUpdated?: any;
   createdDate?: any;
   location?: {

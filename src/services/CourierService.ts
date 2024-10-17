@@ -136,6 +136,25 @@ const CourierService = {
       throw error;
     }
   },
+
+  updateAssignability: async (
+    courierId: string,
+    assignability: boolean
+  ): Promise<UserSchema | null> => {
+    try {
+      const updatedUser = UserService.updateUser(courierId, {
+        assignability: assignability,
+      });
+      if (updatedUser) {
+        return updatedUser;
+      } else {
+        return null;
+      }
+    } catch (error) {
+      console.error("Error updating courier:", error);
+      return null;
+    }
+  },
 };
 
 export default CourierService;

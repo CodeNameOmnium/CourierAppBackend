@@ -214,4 +214,47 @@ router.put("/update-location", async (req: any, res: any) => {
   }
 });
 
+/**
+ * @swagger
+ * /courier/update-assignability:
+ *   put:
+ *     summary: Update courier assignability
+ *     tags: [Courier]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               assignability:
+ *                 type: boolean
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       201:
+ *         description: Courier assignability updated successfully
+ *       400:
+ *         description: Delivery not updated
+ *       500:
+ *         description: Internal server error
+ */
+router.put("/update-assignability", async (req: any, res: any) => {
+  try {
+    const assignability: boolean = req.body.assignability;
+    const courierId: string = req.user.user_id;
+    const updated = await CourierService.updateAssignability(
+      courierId,
+      assignability
+    );
+    if (updated) {
+      res.status(201).json("Delivery updated");
+    } else {
+      res.status(400).json({ error: "Delivery not updated" });
+    }
+  } catch (error: any) {
+    console.error("Error updating delivery:", error);
+    res.status(500).json({ error: "Error updating delivery:" });
+  }
+});
 export default router;

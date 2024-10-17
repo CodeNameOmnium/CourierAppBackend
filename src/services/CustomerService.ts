@@ -180,7 +180,7 @@ const CustomerService = {
 
       // UserService.updateUserById(courierId, {
       //   lastStatusUpdated: admin.firestore.FieldValue.serverTimestamp(),
-      //   deliveryAssignable: true,
+      //   assignable: true,
       // });
 
       const deliveryDoc = await deliveryRef.get();
@@ -201,7 +201,7 @@ const CustomerService = {
       // Query to find couriers with status NONASSIGNED (status code 2), ordered by lastStatusUpdated (oldest first)
       const availableCouriersSnapshot = await usersRef
         .where("role", "==", UserRoles.COURIER)
-        .where("deliveryAssignable", "==", true)
+        .where("assignable", "==", true)
         .orderBy("lastStatusUpdated", "asc") // Order by lastStatusUpdated (oldest first)
         .limit(1)
         .get();
