@@ -2,7 +2,6 @@ import express, { Request, response, Response } from "express";
 import admin from "firebase-admin";
 import verifyToken from "../middleware/verifyToken";
 import verifyAdmin from "../middleware/verifyAdmin";
-import { UserRoles } from "../constants/UserRoles";
 import AdminService from "../services/AdminService";
 
 const router = express.Router();
@@ -85,6 +84,106 @@ router.get("/dashboard", async (req: any, res: any) => {
 router.delete("/courier/:id", async (req: any, res: any) => {
   const CourierDelete = await AdminService.DeleteCourier(req.params.id);
   res.json(CourierDelete);
+});
+
+/**
+ * @swagger
+ * /admin/courier/approve/{id}:
+ *   patch:
+ *     summary: Approve a courier by ID
+ *     security:
+ *       - bearerAuth: []  # Bearer token authentication kullanıyorsanız
+ *     tags:
+ *       - Admin
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: ID of the courier to approve
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Courier approved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/UserSchema'
+ *       404:
+ *         description: Courier not found
+ *       500:
+ *         description: Internal server error
+ * components:
+ *   schemas:
+ *     UserSchema:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: string
+ *           example: '123'
+ *         name:
+ *           type: string
+ *           example: 'John Doe'
+ *         email:
+ *           type: string
+ *           example: 'john.doe@example.com'
+ *         approved:
+ *           type: boolean
+ *           example: true
+ */
+router.patch("/courier/approve/:id", async(req:any,res:any) => {
+  const CourierApprove = await AdminService.ApproveCourier(req.params.id);
+  res.json(CourierApprove);
+});
+
+/**
+ * @swagger
+ * /admin/courier/unapprove/{id}:
+ *   patch:
+ *     summary: UnApprove a courier by ID
+ *     security:
+ *       - bearerAuth: []  # Bearer token authentication kullanıyorsanız
+ *     tags:
+ *       - Admin
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: ID of the courier to approve
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Courier approved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/UserSchema'
+ *       404:
+ *         description: Courier not found
+ *       500:
+ *         description: Internal server error
+ * components:
+ *   schemas:
+ *     UserSchema:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: string
+ *           example: '123'
+ *         name:
+ *           type: string
+ *           example: 'John Doe'
+ *         email:
+ *           type: string
+ *           example: 'john.doe@example.com'
+ *         approved:
+ *           type: boolean
+ *           example: true
+ */
+router.patch("/courier/unapprove/:id", async(req:any,res:any) => {
+  const CourierUnApprove = await AdminService.unApproveCourier(req.params.id);
+  res.json(CourierUnApprove);
 });
 
 export default router;

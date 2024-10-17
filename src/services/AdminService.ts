@@ -6,7 +6,6 @@ import { UserRoles } from "../constants/UserRoles";
 import { DeliveryStatusEnum } from "../constants/StatusConstants";
 import { UserSchema } from "../constants/Schemas";
 import { Collections } from "../constants/Collections";
-import { Auth } from "firebase-admin/lib/auth/auth";
 
 const router = express.Router();
 router.use(verifyToken, verifyAdmin);
@@ -136,6 +135,46 @@ const AdminService = {
       return null;
     }
   },
+
+  ApproveCourier: async (uid: string): Promise<UserSchema | null> => {
+    try {
+      const CourierRef = db.collection(Collections.USERS).doc(uid);
+      const CourierAccount = await CourierRef.get();
+
+      if (!CourierAccount.exists) {
+        console.log("Courier is not found.");
+        return null;
+      }
+
+      const Courier = CourierAccount.data() as UserSchema;
+      Courier.approved=true;
+      await CourierRef.update({ approved: true });
+      return Courier;
+    } catch (error) {
+      console.log(error);
+      return null;
+    }
+  },
+
+  unApproveCourier: async (uid:string): Promise<UserSchema | null> => {
+    try {
+      const CourierRef = db.collection(Collections.USERS).doc(uid);
+      const CourierAccount = await CourierRef.get();
+
+      if (!CourierAccount.exists) {
+        console.log("Courier is not found.");
+        return null;
+      }
+
+      const Courier = CourierAccount.data() as UserSchema;
+      Courier.approved=false;
+      await CourierRef.update({ approved: false });
+      return Courier;
+    } catch (error) {
+      console.log(error);
+      return null;
+    }
+  }
 };
 
 export default AdminService;
