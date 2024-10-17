@@ -1,6 +1,7 @@
 export enum DeliveryStatusEnum {
   CREATED = 0,
   ASSIGNED = 1,
-  DELIVERED = 2,
+  CARRIED = 2,
+  DELIVERED = 3,
   CANCELED = -1,
 }

@@ -72,9 +72,9 @@ const CourierService = {
         case DeliveryStatusEnum.ASSIGNED: {
           break;
         }
-        // case DeliveryStatusEnum.CARRIED: {
-        //   break;
-        // }
+        case DeliveryStatusEnum.CARRIED: {
+          break;
+        }
         case DeliveryStatusEnum.DELIVERED: {
           break;
         }
