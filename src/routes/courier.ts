@@ -112,7 +112,7 @@ router.put("/update-delivery-status/:id", async (req: any, res: any) => {
     }
   } catch (error: any) {
     console.error("Error updating delivery:", error);
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: "Error updating delivery:" });
   }
 });
 
@@ -148,7 +148,7 @@ router.get("/all-deliveries", async (req: any, res: any) => {
     res.status(200).json(deliveries);
   } catch (error: any) {
     console.error("Error fetching deliveries:", error);
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: "Error fetching deliveries:" });
   }
 });
 

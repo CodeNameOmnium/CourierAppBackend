@@ -4,7 +4,6 @@ import verifyToken from "../middleware/verifyToken";
 import { DeliverySchema } from "../constants/Schemas";
 import UserService from "../services/UserService";
 import { UserRoles } from "../constants/UserRoles";
-import { DeliveryStatusEnum } from "../constants/StatusConstants";
 
 const router = express.Router();
 
@@ -86,7 +85,7 @@ router.get("/delivery/:id", async (req: any, res: any) => {
     res.status(200).json(delivery);
   } catch (error: any) {
     console.error("Error retrieving delivery:", error);
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: "Error retrieving delivery:" });
   }
 });
 
@@ -156,7 +155,7 @@ router.post("/delivery/create", async (req: any, res: any) => {
     res.status(201).json(delivery);
   } catch (error: any) {
     console.error("Error creating delivery:", error);
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: "Error creating delivery:" });
   }
 });
 
@@ -234,7 +233,7 @@ router.delete("/delivery/:id", async (req: any, res: any) => {
     }
   } catch (error: any) {
     console.error("Error creating delivery:", error);
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: "Error creating delivery:" });
   }
 });
 
@@ -339,7 +338,7 @@ router.put("/delivery/update/:id", async (req: any, res: any) => {
     }
   } catch (error: any) {
     console.error("Error updating delivery:", error);
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: "Error updating delivery:" });
   }
 });
 
@@ -417,7 +416,7 @@ router.get("/delivery/auto-assign/:id", async (req: any, res: any) => {
     }
   } catch (error: any) {
     console.error("Error assigning courier:", error);
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: "Error assigning courier" });
   }
 });
 
