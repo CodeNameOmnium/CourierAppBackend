@@ -101,7 +101,8 @@ const CourierService = {
     try {
       const query = db
         .collection(Collections.DELIVERIES)
-        .where("courier.uid", "==", courierId);
+        .where("courier.uid", "==", courierId)
+        .where("status", "==", DeliveryStatusEnum.ASSIGNED);
       const querySnapshot = await query.get();
       const deliveries: DeliverySchema[] = [];
       querySnapshot.forEach((doc) => {
