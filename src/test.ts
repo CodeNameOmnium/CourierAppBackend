@@ -1,3 +1,4 @@
+import { DeliverySchema } from "./constants/Schemas";
 import DeliveryAssign from "./managers/DeliveryAssign";
 
-DeliveryAssign.checkAllDeliveries();
+DeliveryAssign.checkAllUnassignedDeliveries();

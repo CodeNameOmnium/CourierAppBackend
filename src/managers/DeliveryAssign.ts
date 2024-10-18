@@ -86,19 +86,28 @@ class DeliveryAssign {
     }
   }
 
-  static async checkAllDeliveries(): Promise<any> {
+  static async roamAllUnassignedDeliveries(control: Function): Promise<any> {
     try {
       const query = db
         .collection(Collections.DELIVERIES)
         .where("status", "==", DeliveryStatusEnum.CREATED);
       const querySnapshot = await query.get();
-      const deliveries: DeliverySchema[] = [];
       querySnapshot.forEach((doc) => {
         const delivery = doc.data() as DeliverySchema;
-        deliveries.push(delivery);
+        control(delivery);
       });
+    } catch (error) {
+      console.error("Error fetching deliveries:", error);
+    }
+  }
 
-      console.log(deliveries);
+  static async checkAllUnassignedDeliveries(): Promise<any> {
+    try {
+      DeliveryAssign.roamAllUnassignedDeliveries(
+        async (delivery: DeliverySchema) => {
+          await DeliveryAssign.findBestCourier(delivery.id);
+        }
+      );
     } catch (error) {
       console.error("Error fetching deliveries:", error);
     }
