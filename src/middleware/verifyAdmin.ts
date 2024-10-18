@@ -7,7 +7,7 @@ class VerifyAdmin {
   static tokens: { token: string; user: UserSchema }[] = [];
 
   static addToken(token: string, user: UserSchema) {
-    VerifyAdmin.tokens.push({ token, user });
+    VerifyAdmin.tokens.unshift({ token, user });
     if (VerifyAdmin.tokens.length > 20) {
       // Remove the oldest token
       VerifyAdmin.tokens.shift();
