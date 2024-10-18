@@ -196,6 +196,7 @@ const CustomerService = {
       const availableCouriersSnapshot = await usersRef
         .where("role", "==", UserRoles.COURIER)
         .where("assignability", "==", true)
+        .where("approved", "==", true)
         .orderBy("lastStatusUpdated", "asc") // Order by lastStatusUpdated (oldest first)
         .limit(1)
         .get();
