@@ -26,12 +26,12 @@ class VerifyAdmin {
   static async verifyToken(token: string, userId: string): Promise<boolean> {
     const tokenData = VerifyAdmin.getToken(token);
 
-    if (tokenData?.user?.role === UserRoles.COURIER) {
+    if (tokenData?.user?.role === UserRoles.ADMIN) {
       return true;
     }
 
     const user = await UserService.getUser(userId);
-    if (user?.role === UserRoles.COURIER) {
+    if (user?.role === UserRoles.ADMIN) {
       VerifyAdmin.addToken(token, user);
       return true;
     }
