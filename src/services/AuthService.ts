@@ -17,7 +17,7 @@ const AuthService = {
       });
 
       const customToken = await auth.createCustomToken(userRecord.uid);
-
+      delete userData.password;
       // Add additional user data to Firestore after creating the user
       const newUser: any = {
         uid: userRecord.uid,
