@@ -11,7 +11,7 @@ router.use(verifyToken, verifyCourier);
 /**
  * @swagger
  * /courier/discard/{id}:
- *   post:
+ *   put:
  *     summary: Discard a delivery
  *     tags: [Courier]
  *     parameters:
@@ -37,7 +37,7 @@ router.use(verifyToken, verifyCourier);
  *       500:
  *         description: Internal server error
  */
-router.post("/discard/:id", async (req: any, res: any) => {
+router.put("/discard/:id", async (req: any, res: any) => {
   try {
     const deliveryId = req.params.id;
     const courierId = req.user.user_id;
