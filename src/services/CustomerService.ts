@@ -43,16 +43,12 @@ const CustomerService = {
       }
 
       // Convert Firestore Timestamps or complex data to plain JS objects
-      const customerData = {
-        ...customer,
-        createdDate: customer?.createdDate?.toDate(), // Convert Firestore Timestamp to JavaScript Date
-      };
 
       const deliveriesRef = db.collection(Collections.DELIVERIES);
       const newDeliveryRef = deliveriesRef.doc();
 
       deliveryData.id = newDeliveryRef.id;
-      deliveryData.customer = customerData; // Use plain JavaScript object
+      deliveryData.customer = customer; // Use plain JavaScript object
       deliveryData.status = DeliveryStatusEnum.CREATED;
       deliveryData.createdAt = admin.firestore.FieldValue.serverTimestamp();
 
