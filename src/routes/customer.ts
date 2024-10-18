@@ -4,6 +4,7 @@ import verifyToken from "../middleware/verifyToken";
 import { DeliverySchema } from "../constants/Schemas";
 import UserService from "../services/UserService";
 import { UserRoles } from "../constants/UserRoles";
+import DeliveryAssign from "../managers/DeliveryAssign";
 
 const router = express.Router();
 
@@ -408,7 +409,7 @@ router.get("/delivery/auto-assign/:id", async (req: any, res: any) => {
       throw new Error("User is not a Customer");
     }
     const courierId: string = req.params.id;
-    const newDeliveryData = await CustomerService.findBestCourier(courierId);
+    const newDeliveryData = await DeliveryAssign.findBestCourier(courierId);
     if (newDeliveryData) {
       res.status(201).json(newDeliveryData);
     } else {

@@ -5,6 +5,7 @@ import { DeliverySchema, UserSchema } from "../constants/Schemas";
 import UserService from "./UserService";
 import { UserRoles } from "../constants/UserRoles";
 import { Collections } from "../constants/Collections";
+import DeliveryAssign from "../managers/DeliveryAssign";
 
 const db = admin.firestore();
 
@@ -63,7 +64,7 @@ const CustomerService = {
       throw error;
     } finally {
       if (deliveryId) {
-        CustomerService.findBestCourier(deliveryId);
+        DeliveryAssign.findBestCourier(deliveryId);
       }
     }
   },
@@ -148,83 +149,6 @@ const CustomerService = {
       return updatedDelivery;
     } catch (error) {
       console.error("Error updating delivery:", error);
-      throw error;
-    }
-  },
-
-  // Assign a delivery request to a courier
-  assignDelivery: async (
-    deliveryId: string,
-    courierId: string
-  ): Promise<any> => {
-    try {
-      const deliveryRef = db.collection(Collections.DELIVERIES).doc(deliveryId);
-      const courier = await UserService.getUser(courierId);
-
-      await deliveryRef.update({
-        courier: {
-          ...courier,
-          location: {
-            ...courier?.location,
-          },
-        },
-        status: DeliveryStatusEnum.ASSIGNED,
-        assignedAt: admin.firestore.FieldValue.serverTimestamp(),
-      });
-
-      // UserService.updateUserById(courierId, {
-      //   lastStatusUpdated: admin.firestore.FieldValue.serverTimestamp(),
-      //   assignable: true,
-      // });
-
-      const deliveryDoc = await deliveryRef.get();
-      const delivery = deliveryDoc.data() as DeliverySchema;
-
-      return delivery;
-    } catch (error) {
-      console.error("Error assigning courier to delivery:", error);
-      return false;
-    }
-  },
-
-  //finde last updated courier
-  findBestCourier: async (deliveryId: string): Promise<any> => {
-    try {
-      const usersRef = db.collection(Collections.USERS);
-
-      // Query to find couriers with status NONASSIGNED (status code 2), ordered by lastStatusUpdated (oldest first)
-      const availableCouriersSnapshot = await usersRef
-        .where("role", "==", UserRoles.COURIER)
-        .where("assignability", "==", true)
-        .where("approved", "==", true)
-        .orderBy("lastStatusUpdated", "asc") // Order by lastStatusUpdated (oldest first)
-        .limit(1)
-        .get();
-
-      let courier = null;
-
-      if (!availableCouriersSnapshot.empty) {
-        // If there is a courier with NONASSIGNED status, get the first one
-        courier = availableCouriersSnapshot.docs[0].data();
-        courier.id = availableCouriersSnapshot.docs[0].id;
-      }
-
-      if (courier) {
-        // If a courier is found, assign the delivery to this courier
-        const newDeliveryData = await CustomerService.assignDelivery(
-          deliveryId,
-          courier.id
-        );
-        console.log(
-          `Courier assigned: ${courier.id} to delivery: ${deliveryId}`
-        );
-
-        return newDeliveryData;
-      } else {
-        console.warn("No courier found to assign.");
-      }
-    } catch (error) {
-      console.error("Error finding the best courier:", error);
       throw error;
     }
   },
