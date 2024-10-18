@@ -22,6 +22,7 @@ const AuthService = {
       const newUser: any = {
         uid: userRecord.uid,
         email: email || "",
+        lastStatusUpdated: admin.firestore.FieldValue.serverTimestamp(),
         ...userData,
       };
 

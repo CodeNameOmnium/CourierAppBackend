@@ -164,10 +164,8 @@ const CustomerService = {
       await deliveryRef.update({
         courier: {
           ...courier,
-          createdDate: courier?.createdDate?.toDate(),
           location: {
             ...courier?.location,
-            lastUpdated: courier?.location?.lastUpdated?.toDate(),
           },
         },
         status: DeliveryStatusEnum.ASSIGNED,
