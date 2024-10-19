@@ -3,7 +3,6 @@ import { UserRoles } from "./UserRoles";
 
 export interface DeliverySchema extends Request {
   id: string;
-  name: string;
   address: string;
   customer?: any;
   courier?: UserSchema;
@@ -19,14 +18,28 @@ export interface UserSchema extends Request {
   email: string;
   password?: string;
   phone: string;
-  approved: boolean;
   role: UserRoles;
+  createdAt?: any;
+}
+
+export interface CourierSchema extends UserSchema {
+  role: UserRoles.COURIER;
+  approved: boolean;
   assignable?: boolean;
   lastStatusUpdated?: any;
-  createdDate?: any;
+  deliveries: DeliverySchema[];
   location?: {
     latitude: number;
     longitude: number;
     lastUpdated: any;
   };
+}
+
+export interface CustomerSchema extends UserSchema {
+  role: UserRoles.CUSTOMER;
+  address: string;
+}
+
+export interface AdminSchema extends UserSchema {
+  role: UserRoles.ADMIN;
 }

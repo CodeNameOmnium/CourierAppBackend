@@ -4,7 +4,7 @@ import verifyToken from "../middleware/verifyToken";
 import verifyAdmin from "../middleware/verifyAdmin";
 import { UserRoles } from "../constants/UserRoles";
 import { DeliveryStatusEnum } from "../constants/StatusConstants";
-import { UserSchema } from "../constants/Schemas";
+import { CourierSchema } from "../constants/Schemas";
 import { Collections } from "../constants/Collections";
 
 const router = express.Router();
@@ -121,12 +121,12 @@ const AdminService = {
     }
   },
 
-  DeleteCourier: async (uid: string): Promise<UserSchema | null> => {
+  DeleteCourier: async (uid: string): Promise<CourierSchema | null> => {
     try {
       const CourierRef = db.collection(Collections.USERS).doc(uid);
 
       const CourierAccount = await CourierRef.get();
-      const Courier = CourierAccount.data() as UserSchema;
+      const Courier = CourierAccount.data() as CourierSchema;
       await admin.auth().deleteUser(uid);
       await CourierRef.delete();
       return Courier;
@@ -136,7 +136,7 @@ const AdminService = {
     }
   },
 
-  ApproveCourier: async (uid: string): Promise<UserSchema | null> => {
+  ApproveCourier: async (uid: string): Promise<CourierSchema | null> => {
     try {
       const CourierRef = db.collection(Collections.USERS).doc(uid);
       const CourierAccount = await CourierRef.get();
@@ -146,8 +146,8 @@ const AdminService = {
         return null;
       }
 
-      const Courier = CourierAccount.data() as UserSchema;
-      Courier.approved=true;
+      const Courier = CourierAccount.data() as CourierSchema;
+      Courier.approved = true;
       await CourierRef.update({ approved: true });
       return Courier;
     } catch (error) {
@@ -156,7 +156,7 @@ const AdminService = {
     }
   },
 
-  unApproveCourier: async (uid:string): Promise<UserSchema | null> => {
+  unApproveCourier: async (uid: string): Promise<CourierSchema | null> => {
     try {
       const CourierRef = db.collection(Collections.USERS).doc(uid);
       const CourierAccount = await CourierRef.get();
@@ -166,15 +166,15 @@ const AdminService = {
         return null;
       }
 
-      const Courier = CourierAccount.data() as UserSchema;
-      Courier.approved=false;
+      const Courier = CourierAccount.data() as CourierSchema;
+      Courier.approved = false;
       await CourierRef.update({ approved: false });
       return Courier;
     } catch (error) {
       console.log(error);
       return null;
     }
-  }
+  },
 };
 
 export default AdminService;

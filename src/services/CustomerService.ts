@@ -1,8 +1,11 @@
 // services/CustomerService.ts
 import admin from "firebase-admin";
 import { DeliveryStatusEnum } from "../constants/StatusConstants";
-import { DeliverySchema, UserSchema } from "../constants/Schemas";
-import UserService from "./UserService";
+import {
+  CourierSchema,
+  CustomerSchema,
+  DeliverySchema,
+} from "../constants/Schemas";
 import { UserRoles } from "../constants/UserRoles";
 import { Collections } from "../constants/Collections";
 import DeliveryAssign from "../managers/DeliveryAssign";
@@ -35,7 +38,9 @@ const CustomerService = {
   ): Promise<DeliverySchema> => {
     var deliveryId: string | undefined = undefined;
     try {
-      const customer = await UserService.getUser(customerId);
+      const customerRef = db.collection(Collections.USERS).doc(customerId);
+      const customerDoc = await customerRef.get();
+      const customer = customerDoc.data() as CustomerSchema;
 
       if (!customer) {
         throw new Error("Customer not found.");
@@ -49,7 +54,7 @@ const CustomerService = {
       const newDeliveryRef = deliveriesRef.doc();
 
       deliveryData.id = newDeliveryRef.id;
-      deliveryData.customer = customer; // Use plain JavaScript object
+      deliveryData.customer = customerRef; // Use plain JavaScript object
       deliveryData.status = DeliveryStatusEnum.CREATED;
       deliveryData.createdAt = admin.firestore.FieldValue.serverTimestamp();
 
@@ -122,7 +127,7 @@ const CustomerService = {
   updateDeliveryStatus: async (
     deliveryId: string,
     status: DeliveryStatusEnum,
-    courier: UserSchema
+    courier: CourierSchema
   ): Promise<DeliverySchema | null> => {
     try {
       const deliveryRef = db.collection(Collections.DELIVERIES).doc(deliveryId);

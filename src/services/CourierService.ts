@@ -1,8 +1,9 @@
 import admin from "firebase-admin";
-import { DeliverySchema, UserSchema } from "../constants/Schemas";
+import { CourierSchema, DeliverySchema } from "../constants/Schemas";
 import { Collections } from "../constants/Collections";
 import { DeliveryStatusEnum } from "../constants/StatusConstants";
 import UserService from "./UserService";
+import DeliveryAssign from "../managers/DeliveryAssign";
 
 const db = admin.firestore();
 
@@ -35,7 +36,9 @@ const CourierService = {
       await deliveryRef.update(updatedDelivery);
 
       const updatedDoc = await deliveryRef.get();
-      return updatedDoc.data() as DeliverySchema;
+      const updatedDeliveryData = updatedDoc.data() as DeliverySchema;
+      DeliveryAssign.addUnassignedDelivery(updatedDeliveryData);
+      return updatedDeliveryData;
     } catch (error) {
       console.error("Error updating delivery:", error);
       throw error;
@@ -122,7 +125,7 @@ const CourierService = {
       latitude: number;
       longitude: number;
     }
-  ): Promise<UserSchema | null> => {
+  ): Promise<CourierSchema | null> => {
     try {
       const courier = UserService.updateUser(courierId, {
         location: {
@@ -130,6 +133,7 @@ const CourierService = {
           ...location,
         },
       });
+      // @ts-ignore
       return courier;
     } catch (error) {
       console.error("Error updating courier:", error);
@@ -140,12 +144,13 @@ const CourierService = {
   updateAssignability: async (
     courierId: string,
     assignability: boolean
-  ): Promise<UserSchema | null> => {
+  ): Promise<CourierSchema | null> => {
     try {
       const updatedUser = UserService.updateUser(courierId, {
         assignability: assignability,
       });
       if (updatedUser) {
+        // @ts-ignore
         return updatedUser;
       } else {
         return null;

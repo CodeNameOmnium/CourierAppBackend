@@ -131,7 +131,7 @@ router.delete("/courier/:id", async (req: any, res: any) => {
  *           type: boolean
  *           example: true
  */
-router.patch("/courier/approve/:id", async(req:any,res:any) => {
+router.patch("/courier/approve/:id", async (req: any, res: any) => {
   const CourierApprove = await AdminService.ApproveCourier(req.params.id);
   res.json(CourierApprove);
 });
@@ -181,7 +181,7 @@ router.patch("/courier/approve/:id", async(req:any,res:any) => {
  *           type: boolean
  *           example: true
  */
-router.patch("/courier/unapprove/:id", async(req:any,res:any) => {
+router.patch("/courier/unapprove/:id", async (req: any, res: any) => {
   const CourierUnApprove = await AdminService.unApproveCourier(req.params.id);
   res.json(CourierUnApprove);
 });

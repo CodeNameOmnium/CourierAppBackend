@@ -1,5 +1,5 @@
 import admin from "firebase-admin";
-import { UserSchema } from "../constants/Schemas";
+import { CourierSchema, CustomerSchema } from "../constants/Schemas";
 import { Collections } from "../constants/Collections";
 
 const db = admin.firestore();
@@ -7,7 +7,9 @@ const auth = admin.auth();
 
 const AuthService = {
   // Sign up a new user with email and password
-  signUp: async (userData: Partial<UserSchema>): Promise<any | null> => {
+  signUp: async (
+    userData: Partial<CourierSchema | CustomerSchema>
+  ): Promise<any | null> => {
     try {
       const { email, password } = userData;
       // Create a new user with email and password in Firebase Auth

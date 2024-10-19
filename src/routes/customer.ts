@@ -141,11 +141,14 @@ router.get("/delivery/:id", async (req: any, res: any) => {
  */
 router.post("/delivery/create", async (req: any, res: any) => {
   try {
+    console.log("/customer/delivery/create");
+
     const deliveryData: DeliverySchema = req.body;
     const customerId = req.user.user_id;
 
     // Validate incoming data
     if (!customerId || !deliveryData) {
+      console.log("Customer Delivery Create Error: Invalid data");
       return res.status(400).json({ error: "Invalid data" });
     }
 
@@ -160,83 +163,83 @@ router.post("/delivery/create", async (req: any, res: any) => {
   }
 });
 
-/**
- * @swagger
- * /customer/delivery/{id}:
- *   delete:
- *     summary: Delete a delivery
- *     description: Deletes a specific delivery by ID. Only accessible by users with the 'CUSTOMER' role.
- *     tags:
- *       - Customer
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         description: The ID of the delivery to delete
- *         schema:
- *           type: string
- *     security:
- *       - bearerAuth: []  # Assumes you're using bearer token authentication
- *     responses:
- *       201:
- *         description: Delivery deleted successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 delivery:
- *                   type: object
- *                   description: The details of the deleted delivery
- *       400:
- *         description: Delivery not deleted (invalid request or failure)
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 error:
- *                   type: string
- *                   example: "Delivery not deleted"
- *       401:
- *         description: Unauthorized (if the user is not a customer or token is invalid)
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 error:
- *                   type: string
- *                   example: "User is not a Customer"
- *       500:
- *         description: Internal server error
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 error:
- *                   type: string
- *                   example: "Error message"
- */
-router.delete("/delivery/:id", async (req: any, res: any) => {
-  try {
-    const deliveryId = req.params.id;
-    const role = await UserService.getUserRole(req.user.user_id);
-    if (!role || role !== UserRoles.CUSTOMER) {
-      throw new Error("User is not a Customer");
-    }
-    const delivery = await CustomerService.deleteDelivery(deliveryId);
-    if (delivery) {
-      res.status(201).json(delivery);
-    } else {
-      res.status(400).json({ error: "Delivery not deleted" });
-    }
-  } catch (error: any) {
-    console.error("Error creating delivery:", error);
-    res.status(500).json({ error: "Error creating delivery:" });
-  }
-});
+// /**
+//  * @swagger
+//  * /customer/delivery/{id}:
+//  *   delete:
+//  *     summary: Delete a delivery
+//  *     description: Deletes a specific delivery by ID. Only accessible by users with the 'CUSTOMER' role.
+//  *     tags:
+//  *       - Customer
+//  *     parameters:
+//  *       - in: path
+//  *         name: id
+//  *         required: true
+//  *         description: The ID of the delivery to delete
+//  *         schema:
+//  *           type: string
+//  *     security:
+//  *       - bearerAuth: []  # Assumes you're using bearer token authentication
+//  *     responses:
+//  *       201:
+//  *         description: Delivery deleted successfully
+//  *         content:
+//  *           application/json:
+//  *             schema:
+//  *               type: object
+//  *               properties:
+//  *                 delivery:
+//  *                   type: object
+//  *                   description: The details of the deleted delivery
+//  *       400:
+//  *         description: Delivery not deleted (invalid request or failure)
+//  *         content:
+//  *           application/json:
+//  *             schema:
+//  *               type: object
+//  *               properties:
+//  *                 error:
+//  *                   type: string
+//  *                   example: "Delivery not deleted"
+//  *       401:
+//  *         description: Unauthorized (if the user is not a customer or token is invalid)
+//  *         content:
+//  *           application/json:
+//  *             schema:
+//  *               type: object
+//  *               properties:
+//  *                 error:
+//  *                   type: string
+//  *                   example: "User is not a Customer"
+//  *       500:
+//  *         description: Internal server error
+//  *         content:
+//  *           application/json:
+//  *             schema:
+//  *               type: object
+//  *               properties:
+//  *                 error:
+//  *                   type: string
+//  *                   example: "Error message"
+//  */
+// router.delete("/delivery/:id", async (req: any, res: any) => {
+//   try {
+//     const deliveryId = req.params.id;
+//     const role = await UserService.getUserRole(req.user.user_id);
+//     if (!role || role !== UserRoles.CUSTOMER) {
+//       throw new Error("User is not a Customer");
+//     }
+//     const delivery = await CustomerService.deleteDelivery(deliveryId);
+//     if (delivery) {
+//       res.status(201).json(delivery);
+//     } else {
+//       res.status(400).json({ error: "Delivery not deleted" });
+//     }
+//   } catch (error: any) {
+//     console.error("Error creating delivery:", error);
+//     res.status(500).json({ error: "Error creating delivery:" });
+//   }
+// });
 
 /**
  * @swagger

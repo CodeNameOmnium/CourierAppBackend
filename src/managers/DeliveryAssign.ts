@@ -9,8 +9,37 @@ import UserService from "../services/UserService";
 const db = admin.firestore();
 
 class DeliveryAssign {
+  static unassignedDeliveries: DeliverySchema[] = [];
+
+  static async syncAllUnassignedDeliveries() {
+    try {
+      DeliveryAssign.unassignedDeliveries = [];
+      const query = db
+        .collection(Collections.DELIVERIES)
+        .where("status", "==", DeliveryStatusEnum.CREATED);
+      const querySnapshot = await query.get();
+      querySnapshot.forEach((doc) => {
+        const delivery = doc.data() as DeliverySchema;
+        DeliveryAssign.unassignedDeliveries.push(delivery);
+      });
+    } catch (error) {
+      console.error("Error fetching deliveries:", error);
+    }
+  }
+
+  static async addUnassignedDelivery(delivery: DeliverySchema) {
+    DeliveryAssign.unassignedDeliveries.push(delivery);
+  }
+
+  static removeUnassignedDelivery(id: string) {
+    DeliveryAssign.unassignedDeliveries =
+      DeliveryAssign.unassignedDeliveries.filter(
+        (delivery) => delivery.id !== id
+      );
+  }
+
   //finde last updated courier
-  static async findBestCourier(deliveryId: string): Promise<any> {
+  static async findBestCourier(deliveryId: string): Promise<boolean> {
     try {
       const usersRef = db.collection(Collections.USERS);
 
@@ -40,74 +69,51 @@ class DeliveryAssign {
         console.log(
           `Courier assigned: ${courier.id} to delivery: ${deliveryId}`
         );
-
+        DeliveryAssign.removeUnassignedDelivery(deliveryId);
         return newDeliveryData;
       } else {
         console.warn("No courier found to assign.");
+        return false;
       }
     } catch (error) {
       console.error("Error finding the best courier:", error);
-      throw error;
+      return false;
     }
+    return false;
   }
 
   // Assign a delivery request to a courier
   static async assignDelivery(
     deliveryId: string,
     courierId: string
-  ): Promise<any> {
+  ): Promise<boolean> {
     try {
       const deliveryRef = db.collection(Collections.DELIVERIES).doc(deliveryId);
-      const courier = await UserService.getUser(courierId);
+      const courierRef = db.collection(Collections.USERS).doc(courierId);
+
+      await courierRef.update({
+        deliveries: admin.firestore.FieldValue.arrayUnion(deliveryRef),
+      });
 
       await deliveryRef.update({
-        courier: {
-          ...courier,
-          location: {
-            ...courier?.location,
-          },
-        },
+        courier: courierRef,
         status: DeliveryStatusEnum.ASSIGNED,
         assignedAt: admin.firestore.FieldValue.serverTimestamp(),
       });
 
-      // UserService.updateUserById(courierId, {
-      //   lastStatusUpdated: admin.firestore.FieldValue.serverTimestamp(),
-      //   assignable: true,
-      // });
-
-      const deliveryDoc = await deliveryRef.get();
-      const delivery = deliveryDoc.data() as DeliverySchema;
-
-      return delivery;
+      return true;
     } catch (error) {
       console.error("Error assigning courier to delivery:", error);
       return false;
     }
-  }
-
-  static async roamAllUnassignedDeliveries(control: Function): Promise<any> {
-    try {
-      const query = db
-        .collection(Collections.DELIVERIES)
-        .where("status", "==", DeliveryStatusEnum.CREATED);
-      const querySnapshot = await query.get();
-      querySnapshot.forEach((doc) => {
-        const delivery = doc.data() as DeliverySchema;
-        control(delivery);
-      });
-    } catch (error) {
-      console.error("Error fetching deliveries:", error);
-    }
+    return false;
   }
 
   static async checkAllUnassignedDeliveries(): Promise<any> {
     try {
-      DeliveryAssign.roamAllUnassignedDeliveries(
-        async (delivery: DeliverySchema) => {
-          await DeliveryAssign.findBestCourier(delivery.id);
-        }
-      );
+      DeliveryAssign.unassignedDeliveries.forEach(async (delivery) => {
+        await DeliveryAssign.findBestCourier(delivery.id);
+      });
     } catch (error) {
       console.error("Error fetching deliveries:", error);
     }

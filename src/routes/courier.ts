@@ -8,54 +8,54 @@ const router = express.Router();
 
 router.use(verifyToken, verifyCourier);
 
-/**
- * @swagger
- * /courier/discard/{id}:
- *   put:
- *     summary: Discard a delivery
- *     tags: [Courier]
- *     parameters:
- *       - in: path
- *         name: id
- *         schema:
- *           type: string
- *         required: true
- *         description: Delivery ID
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       201:
- *         description: Delivery discarded successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 delivery:
- *                   type: object
- *                   description: Discarded delivery details
- *       500:
- *         description: Internal server error
- */
-router.put("/discard/:id", async (req: any, res: any) => {
-  try {
-    const deliveryId = req.params.id;
-    const courierId = req.user.user_id;
-    const delivery = await CourierService.discardDelivery(
-      courierId,
-      deliveryId
-    );
+// /**
+//  * @swagger
+//  * /courier/discard/{id}:
+//  *   put:
+//  *     summary: Discard a delivery
+//  *     tags: [Courier]
+//  *     parameters:
+//  *       - in: path
+//  *         name: id
+//  *         schema:
+//  *           type: string
+//  *         required: true
+//  *         description: Delivery ID
+//  *     security:
+//  *       - bearerAuth: []
+//  *     responses:
+//  *       201:
+//  *         description: Delivery discarded successfully
+//  *         content:
+//  *           application/json:
+//  *             schema:
+//  *               type: object
+//  *               properties:
+//  *                 delivery:
+//  *                   type: object
+//  *                   description: Discarded delivery details
+//  *       500:
+//  *         description: Internal server error
+//  */
+// router.put("/discard/:id", async (req: any, res: any) => {
+//   try {
+//     const deliveryId = req.params.id;
+//     const courierId = req.user.user_id;
+//     const delivery = await CourierService.discardDelivery(
+//       courierId,
+//       deliveryId
+//     );
 
-    res.status(201).json(delivery);
-  } catch (error: any) {
-    res.status(500).json({ error: "Internal server error" });
-  }
-});
+//     res.status(201).json(delivery);
+//   } catch (error: any) {
+//     res.status(500).json({ error: "Internal server error" });
+//   }
+// });
 
 /**
  * @swagger
  * /courier/update-delivery-status/{id}:
- *   put:
+ *   patch:
  *     summary: Update delivery status
  *     tags: [Courier]
  *     parameters:
@@ -94,7 +94,7 @@ router.put("/discard/:id", async (req: any, res: any) => {
  *       500:
  *         description: Internal server error
  */
-router.put("/update-delivery-status/:id", async (req: any, res: any) => {
+router.patch("/update-delivery-status/:id", async (req: any, res: any) => {
   try {
     const status: DeliveryStatusEnum = req.body.status;
     const courierId = req.user.user_id;
@@ -217,7 +217,7 @@ router.put("/update-location", async (req: any, res: any) => {
 /**
  * @swagger
  * /courier/update-assignability:
- *   put:
+ *   patch:
  *     summary: Update courier assignability
  *     tags: [Courier]
  *     requestBody:
@@ -239,7 +239,7 @@ router.put("/update-location", async (req: any, res: any) => {
  *       500:
  *         description: Internal server error
  */
-router.put("/update-assignability", async (req: any, res: any) => {
+router.patch("/update-assignability", async (req: any, res: any) => {
   try {
     const assignability: boolean = req.body.assignability;
     const courierId: string = req.user.user_id;

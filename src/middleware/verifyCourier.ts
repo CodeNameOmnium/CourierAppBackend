@@ -2,12 +2,12 @@
 import { Response, NextFunction } from "express";
 import UserService from "../services/UserService";
 import { UserRoles } from "../constants/UserRoles";
-import { UserSchema } from "../constants/Schemas";
+import { CourierSchema } from "../constants/Schemas";
 
 class VerifyCourier {
-  static tokens: { token: string; user: UserSchema }[] = [];
+  static tokens: { token: string; user: CourierSchema }[] = [];
 
-  static addToken(token: string, user: UserSchema) {
+  static addToken(token: string, user: CourierSchema) {
     VerifyCourier.tokens.unshift({ token, user });
     if (VerifyCourier.tokens.length > 20) {
       // Remove the oldest token
@@ -35,6 +35,7 @@ class VerifyCourier {
 
     const user = await UserService.getUser(userId);
     if (user?.role === UserRoles.COURIER) {
+      //@ts-ignore
       VerifyCourier.addToken(token, user);
       return true;
     }

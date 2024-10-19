@@ -1,12 +1,12 @@
 import { Request, Response, NextFunction } from "express";
 import UserService from "../services/UserService";
 import { UserRoles } from "../constants/UserRoles";
-import { UserSchema } from "../constants/Schemas";
+import { AdminSchema } from "../constants/Schemas";
 
 class VerifyAdmin {
-  static tokens: { token: string; user: UserSchema }[] = [];
+  static tokens: { token: string; user: AdminSchema }[] = [];
 
-  static addToken(token: string, user: UserSchema) {
+  static addToken(token: string, user: AdminSchema) {
     VerifyAdmin.tokens.unshift({ token, user });
     if (VerifyAdmin.tokens.length > 20) {
       // Remove the oldest token
@@ -32,6 +32,7 @@ class VerifyAdmin {
 
     const user = await UserService.getUser(userId);
     if (user?.role === UserRoles.ADMIN) {
+      //@ts-ignore
       VerifyAdmin.addToken(token, user);
       return true;
     }

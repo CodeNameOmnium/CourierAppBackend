@@ -1,5 +1,9 @@
 import admin from "firebase-admin";
-import { UserSchema } from "../constants/Schemas";
+import {
+  AdminSchema,
+  CourierSchema,
+  CustomerSchema,
+} from "../constants/Schemas";
 import { UserRoles } from "../constants/UserRoles";
 import { Collections } from "../constants/Collections";
 
@@ -7,7 +11,9 @@ const db = admin.firestore();
 
 const UserService = {
   // Get user by their ID
-  getUser: async (userId: string): Promise<UserSchema | null> => {
+  getUser: async (
+    userId: string
+  ): Promise<CourierSchema | CustomerSchema | AdminSchema | null> => {
     try {
       const userRef = db.collection(Collections.USERS).doc(userId);
       const userDoc = await userRef.get();
@@ -17,7 +23,7 @@ const UserService = {
         return null;
       }
 
-      const userData = userDoc.data() as UserSchema;
+      const userData = userDoc.data() as CourierSchema | CustomerSchema;
       return userData;
     } catch (error) {
       console.error("Error fetching user by ID:", error);
@@ -28,12 +34,12 @@ const UserService = {
   updateUser: async (
     userId: string,
     userData: any
-  ): Promise<UserSchema | null> => {
+  ): Promise<CourierSchema | CustomerSchema | AdminSchema | null> => {
     try {
       const userRef = db.collection(Collections.USERS).doc(userId);
       await userRef.update(userData);
       const userDoc = await userRef.get();
-      const user = userDoc.data() as UserSchema;
+      const user = userDoc.data() as CourierSchema | CustomerSchema;
       return user;
     } catch (error) {
       console.error("Error updating user by ID:", error);
