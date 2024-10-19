@@ -103,4 +103,9 @@ app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
 
+import DeliveryAssign from "./managers/DeliveryAssign";
+DeliveryAssign.syncAllUnassignedDeliveries().then(() => {
+  DeliveryAssign.checkAllUnassignedDeliveries();
+});
+
 require("./test");

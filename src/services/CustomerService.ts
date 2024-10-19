@@ -49,7 +49,6 @@ const CustomerService = {
       }
 
       // Convert Firestore Timestamps or complex data to plain JS objects
-
       const deliveriesRef = db.collection(Collections.DELIVERIES);
       const newDeliveryRef = deliveriesRef.doc();
 

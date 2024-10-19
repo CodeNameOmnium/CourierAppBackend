@@ -79,6 +79,7 @@ const CourierService = {
           break;
         }
         case DeliveryStatusEnum.DELIVERED: {
+          DeliveryAssign.checkAllUnassignedDeliveries();
           break;
         }
       }
@@ -102,9 +103,11 @@ const CourierService = {
     courierId: string
   ): Promise<DeliverySchema[] | null> => {
     try {
+      const courierRef = db.collection(Collections.USERS).doc(courierId);
+
       const query = db
         .collection(Collections.DELIVERIES)
-        .where("courier.uid", "==", courierId)
+        .where("courier", "==", courierRef)
         .where("status", "==", DeliveryStatusEnum.ASSIGNED);
       const querySnapshot = await query.get();
       const deliveries: DeliverySchema[] = [];
@@ -146,9 +149,13 @@ const CourierService = {
     assignability: boolean
   ): Promise<CourierSchema | null> => {
     try {
-      const updatedUser = UserService.updateUser(courierId, {
+      const updatedUser = await UserService.updateUser(courierId, {
         assignability: assignability,
       });
+
+      if (assignability) {
+        DeliveryAssign.checkAllUnassignedDeliveries();
+      }
       if (updatedUser) {
         // @ts-ignore
         return updatedUser;
