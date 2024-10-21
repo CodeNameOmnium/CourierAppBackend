@@ -59,7 +59,11 @@ const CourierService = {
         throw new Error("Delivery not found.");
       } else if (existingDelivery.status === status) {
         throw new Error("Delivery status is already " + status);
-      } else if (existingDelivery.courier?.uid !== courierId) {
+      }
+      const courierDoc = await existingDelivery.courier?.get();
+      const courier = courierDoc?.data() as CourierSchema;
+
+      if (courier?.uid !== courierId) {
         throw new Error("You are not authorized to update this delivery.");
       }
 
@@ -73,13 +77,7 @@ const CourierService = {
           break;
         }
         case DeliveryStatusEnum.ASSIGNED: {
-          break;
-        }
-        case DeliveryStatusEnum.CARRIED: {
-          break;
-        }
-        case DeliveryStatusEnum.DELIVERED: {
-          DeliveryAssign.checkAllUnassignedDeliveries();
+          throw new Error("Invalid delivery status.");
           break;
         }
       }
@@ -87,14 +85,36 @@ const CourierService = {
       const updatedDelivery = {
         status: status,
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        history: admin.firestore.FieldValue.arrayUnion({
+          status: status,
+          createdAt: new Date(),
+          courier: {
+            uid: courier?.uid,
+            fullname: courier?.fullname,
+            location: {
+              latitude: courier?.location?.latitude,
+              longitude: courier?.location?.longitude,
+            },
+          },
+        }),
       };
 
       await deliveryRef.update(updatedDelivery);
+      if (status === DeliveryStatusEnum.DELIVERED) {
+        await existingDelivery.courier?.update({
+          deliveries: admin.firestore.FieldValue.arrayRemove(deliveryRef),
+          assignability:
+            courier.deliveries.length === DeliveryAssign.MAX_DELIVERY
+              ? true
+              : courier.assignability,
+        });
+        DeliveryAssign.checkAllUnassignedDeliveries();
+      }
 
       const updatedDoc = await deliveryRef.get();
       return updatedDoc.data() as DeliverySchema;
     } catch (error) {
-      console.error("Error updating delivery:", error);
+      console.error("Error updating delivery");
       throw error;
     }
   },
@@ -149,6 +169,17 @@ const CourierService = {
     assignability: boolean
   ): Promise<CourierSchema | null> => {
     try {
+      if (assignability) {
+        const courier = (await UserService.getUser(courierId)) as CourierSchema;
+        if (courier.deliveries.length >= DeliveryAssign.MAX_DELIVERY) {
+          throw new Error(
+            "You cannot assign more than " +
+              DeliveryAssign.MAX_DELIVERY +
+              " deliveries."
+          );
+          return null;
+        }
+      }
       const updatedUser = await UserService.updateUser(courierId, {
         assignability: assignability,
       });

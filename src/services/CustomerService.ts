@@ -34,7 +34,7 @@ const CustomerService = {
   // Create a new delivery request
   createDeliveryRequest: async (
     customerId: string,
-    deliveryData: DeliverySchema
+    deliveryData: any
   ): Promise<DeliverySchema> => {
     var deliveryId: string | undefined = undefined;
     try {

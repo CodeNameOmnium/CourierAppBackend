@@ -8,50 +8,6 @@ const router = express.Router();
 
 router.use(verifyToken, verifyCourier);
 
-// /**
-//  * @swagger
-//  * /courier/discard/{id}:
-//  *   put:
-//  *     summary: Discard a delivery
-//  *     tags: [Courier]
-//  *     parameters:
-//  *       - in: path
-//  *         name: id
-//  *         schema:
-//  *           type: string
-//  *         required: true
-//  *         description: Delivery ID
-//  *     security:
-//  *       - bearerAuth: []
-//  *     responses:
-//  *       201:
-//  *         description: Delivery discarded successfully
-//  *         content:
-//  *           application/json:
-//  *             schema:
-//  *               type: object
-//  *               properties:
-//  *                 delivery:
-//  *                   type: object
-//  *                   description: Discarded delivery details
-//  *       500:
-//  *         description: Internal server error
-//  */
-// router.put("/discard/:id", async (req: any, res: any) => {
-//   try {
-//     const deliveryId = req.params.id;
-//     const courierId = req.user.user_id;
-//     const delivery = await CourierService.discardDelivery(
-//       courierId,
-//       deliveryId
-//     );
-
-//     res.status(201).json(delivery);
-//   } catch (error: any) {
-//     res.status(500).json({ error: "Internal server error" });
-//   }
-// });
-
 /**
  * @swagger
  * /courier/update-delivery-status/{id}:

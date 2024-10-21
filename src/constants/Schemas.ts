@@ -12,6 +12,19 @@ export interface DeliverySchema extends Request {
   receiverName: string;
   receiverPhone: string;
   createdAt?: any;
+  history: {
+    status: DeliveryStatusEnum;
+    createdAt: any;
+    courier?: {
+      uid: string;
+      fullname: string;
+      location: {
+        latitude: number;
+        longitude: number;
+      };
+    };
+    customer?: CustomerSchema;
+  }[];
 }
 
 export interface UserSchema extends Request {
@@ -27,7 +40,7 @@ export interface CourierSchema extends UserSchema {
   fullname: string;
   role: UserRoles.COURIER;
   approved: boolean;
-  assignable?: boolean;
+  assignability?: boolean;
   lastStatusUpdated?: any;
   deliveries: DeliverySchema[];
   location?: {

@@ -1,16 +1,15 @@
 import admin from "firebase-admin";
 import { Collections } from "../constants/Collections";
-import { DeliverySchema } from "../constants/Schemas";
+import { CourierSchema, DeliverySchema } from "../constants/Schemas";
 import { DeliveryStatusEnum } from "../constants/StatusConstants";
 import { UserRoles } from "../constants/UserRoles";
-import CustomerService from "../services/CustomerService";
 import UserService from "../services/UserService";
 
 const db = admin.firestore();
 
 class DeliveryAssign {
   static unassignedDeliveries: DeliverySchema[] = [];
-
+  static MAX_DELIVERY = 5;
   static async syncAllUnassignedDeliveries() {
     try {
       DeliveryAssign.unassignedDeliveries = [];
@@ -56,18 +55,26 @@ class DeliveryAssign {
 
       if (!availableCouriersSnapshot.empty) {
         // If there is a courier with NONASSIGNED status, get the first one
-        courier = availableCouriersSnapshot.docs[0].data();
-        courier.id = availableCouriersSnapshot.docs[0].id;
+        courier = availableCouriersSnapshot.docs[0].data() as CourierSchema;
       }
-
       if (courier) {
+        if (courier.deliveries.length >= DeliveryAssign.MAX_DELIVERY) {
+          await UserService.updateUser(courier.uid, {
+            assignability: false,
+          });
+          console.warn(
+            "this courier has more than 5 deliveries : ",
+            courier.uid
+          );
+          return false;
+        }
         // If a courier is found, assign the delivery to this courier
         const newDeliveryData = await DeliveryAssign.assignDelivery(
           deliveryId,
-          courier.id
+          courier.uid
         );
         console.log(
-          `Courier assigned: ${courier.id} to delivery: ${deliveryId}`
+          `Courier assigned: ${courier.uid} to delivery: ${deliveryId}`
         );
         DeliveryAssign.removeUnassignedDelivery(deliveryId);
         return newDeliveryData;
@@ -90,15 +97,31 @@ class DeliveryAssign {
     try {
       const deliveryRef = db.collection(Collections.DELIVERIES).doc(deliveryId);
       const courierRef = db.collection(Collections.USERS).doc(courierId);
-
+      const courier = (await courierRef.get()).data() as CourierSchema;
       await courierRef.update({
         deliveries: admin.firestore.FieldValue.arrayUnion(deliveryRef),
+        assignability:
+          courier.deliveries.length + 1 === DeliveryAssign.MAX_DELIVERY
+            ? false
+            : courier.assignability,
       });
 
       await deliveryRef.update({
         courier: courierRef,
         status: DeliveryStatusEnum.ASSIGNED,
         assignedAt: admin.firestore.FieldValue.serverTimestamp(),
+        history: admin.firestore.FieldValue.arrayUnion({
+          status: DeliveryStatusEnum.ASSIGNED,
+          createdAt: new Date(),
+          courier: {
+            uid: courier?.uid,
+            fullname: courier?.fullname,
+            location: {
+              latitude: courier?.location?.latitude,
+              longitude: courier?.location?.longitude,
+            },
+          },
+        }),
       });
 
       return true;
@@ -109,13 +132,14 @@ class DeliveryAssign {
     return false;
   }
 
-  static async checkAllUnassignedDeliveries(): Promise<any> {
+  static async checkAllUnassignedDeliveries(): Promise<void> {
     try {
-      DeliveryAssign.unassignedDeliveries.forEach(async (delivery) => {
+      for (let i = 0; i < DeliveryAssign.unassignedDeliveries.length; i++) {
+        const delivery = DeliveryAssign.unassignedDeliveries[i];
         await DeliveryAssign.findBestCourier(delivery.id);
-      });
+      }
     } catch (error) {
-      console.error("Error fetching deliveries:", error);
+      console.error("Error checkAllUnassignedDeliveries deliveries");
     }
   }
 }
