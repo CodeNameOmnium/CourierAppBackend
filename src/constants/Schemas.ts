@@ -5,16 +5,17 @@ export interface DeliverySchema extends Request {
   id: string;
   address: string;
   customer?: any;
-  courier?: UserSchema;
-  detail: string;
+  courier?: any;
+  detail?: string;
   status: DeliveryStatusEnum;
   title: string;
+  receiverName: string;
+  receiverPhone: string;
   createdAt?: any;
 }
 
 export interface UserSchema extends Request {
   uid: string;
-  fullname: string;
   email: string;
   password?: string;
   phone: string;
@@ -23,6 +24,7 @@ export interface UserSchema extends Request {
 }
 
 export interface CourierSchema extends UserSchema {
+  fullname: string;
   role: UserRoles.COURIER;
   approved: boolean;
   assignable?: boolean;
@@ -36,6 +38,7 @@ export interface CourierSchema extends UserSchema {
 }
 
 export interface CustomerSchema extends UserSchema {
+  brand: string;
   role: UserRoles.CUSTOMER;
   address: string;
 }
