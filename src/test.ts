@@ -4,11 +4,13 @@ import CourierService from "./services/CourierService";
 import CustomerService from "./services/CustomerService";
 import DeliveryAssign from "./managers/DeliveryAssign";
 
-// CourierService.updateDeliveryStatus(
-//   "B2fWo2hqC3P4pTMg3pbFBfwkKBG3",
-//   "iKQv41TOD3DOEaGWWm4c",
-//   DeliveryStatusEnum.DELIVERED
-// );
+// setTimeout(() => {
+//   CourierService.updateDeliveryStatus(
+//     "B2fWo2hqC3P4pTMg3pbFBfwkKBG3",
+//     "Td14baXq79b39qevfoyH",
+//     DeliveryStatusEnum.DELIVERED
+//   );
+// }, 1000);
 
 // CustomerService.createDeliveryRequest("C0ApDZjqp3MZJTiYVrGeL2sU4gM2", {
 //   title: "test",

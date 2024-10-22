@@ -108,7 +108,7 @@ const CourierService = {
               ? true
               : courier.assignability,
         });
-        DeliveryAssign.checkAllUnassignedDeliveries();
+        DeliveryAssign.assignFirstUnassignedDelivery();
       }
 
       const updatedDoc = await deliveryRef.get();

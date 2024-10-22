@@ -26,6 +26,26 @@ class DeliveryAssign {
     }
   }
 
+  static async assignFirstUnassignedDelivery(): Promise<void> {
+    try {
+      if (DeliveryAssign.unassignedDeliveries.length > 0) {
+        const delivery = DeliveryAssign.unassignedDeliveries[0];
+        DeliveryAssign.findBestCourier(delivery.id);
+      } else {
+        const query = db
+          .collection(Collections.DELIVERIES)
+          .where("status", "==", DeliveryStatusEnum.CREATED);
+        const querySnapshot = await query.get();
+        querySnapshot.forEach((doc) => {
+          const delivery = doc.data() as DeliverySchema;
+          return delivery;
+        });
+      }
+    } catch (error) {
+      console.log("Error assigning first unassigned delivery");
+    }
+  }
+
   static async addUnassignedDelivery(delivery: DeliverySchema) {
     DeliveryAssign.unassignedDeliveries.push(delivery);
   }
@@ -39,6 +59,8 @@ class DeliveryAssign {
 
   //finde last updated courier
   static async findBestCourier(deliveryId: string): Promise<boolean> {
+    console.log("---------------findBestCourier------------------");
+
     try {
       const usersRef = db.collection(Collections.USERS);
 
