@@ -10,6 +10,7 @@ const db = admin.firestore();
 class DeliveryAssign {
   static unassignedDeliveries: DeliverySchema[] = [];
   static MAX_DELIVERY = 5;
+
   static async syncAllUnassignedDeliveries() {
     try {
       DeliveryAssign.unassignedDeliveries = [];
@@ -59,8 +60,6 @@ class DeliveryAssign {
 
   //finde last updated courier
   static async findBestCourier(deliveryId: string): Promise<boolean> {
-    console.log("---------------findBestCourier------------------");
-
     try {
       const usersRef = db.collection(Collections.USERS);
 
@@ -101,7 +100,7 @@ class DeliveryAssign {
         DeliveryAssign.removeUnassignedDelivery(deliveryId);
         return newDeliveryData;
       } else {
-        console.warn("No courier found to assign.");
+        console.warn("No courier found to assign for delivery: ", deliveryId);
         return false;
       }
     } catch (error) {
@@ -123,7 +122,7 @@ class DeliveryAssign {
       await courierRef.update({
         deliveries: admin.firestore.FieldValue.arrayUnion(deliveryRef),
         assignability:
-          courier.deliveries.length + 1 === DeliveryAssign.MAX_DELIVERY
+          courier?.deliveries?.length + 1 === DeliveryAssign.MAX_DELIVERY
             ? false
             : courier.assignability,
       });

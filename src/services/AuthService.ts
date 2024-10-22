@@ -1,6 +1,13 @@
 import admin from "firebase-admin";
-import { CourierSchema, CustomerSchema } from "../constants/Schemas";
+import {
+  CourierRequestSchema,
+  CourierSchema,
+  CustomerRequestSchema,
+  CustomerSchema,
+  UserSchema,
+} from "../constants/Schemas";
 import { Collections } from "../constants/Collections";
+import { UserRoles } from "../constants/UserRoles";
 
 const db = admin.firestore();
 const auth = admin.auth();
@@ -8,10 +15,16 @@ const auth = admin.auth();
 const AuthService = {
   // Sign up a new user with email and password
   signUp: async (
-    userData: Partial<CourierSchema | CustomerSchema>
+    userData: Partial<CourierRequestSchema | CustomerRequestSchema>
   ): Promise<any | null> => {
     try {
-      const { email, password } = userData;
+      if (userData.role === UserRoles.CUSTOMER) {
+        userData = userData as CustomerRequestSchema;
+      } else if (userData.role === UserRoles.COURIER) {
+        userData = userData as CourierRequestSchema;
+      }
+
+      const { email, password, phone, role } = userData;
       // Create a new user with email and password in Firebase Auth
       const userRecord = await auth.createUser({
         email,
@@ -21,16 +34,41 @@ const AuthService = {
       const customToken = await auth.createCustomToken(userRecord.uid);
       delete userData.password;
       // Add additional user data to Firestore after creating the user
-      const newUser: any = {
-        uid: userRecord.uid,
-        email: email || "",
-        lastStatusUpdated: admin.firestore.FieldValue.serverTimestamp(),
-        ...userData,
-      };
+      var newUser;
+
+      switch (userData.role) {
+        case UserRoles.COURIER:
+          newUser = {
+            uid: userRecord.uid,
+            email: email,
+            phone: phone,
+            role: role,
+            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+            fullname: userData.fullname,
+            approved: false,
+            assignability: false,
+            lastStatusUpdated: admin.firestore.FieldValue.serverTimestamp(),
+            deliveries: [] as any[],
+            location: {},
+          } as CourierSchema;
+          break;
+        case UserRoles.CUSTOMER:
+          newUser = {
+            uid: userRecord.uid,
+            email: email,
+            phone: phone,
+            role: role,
+            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+            brand: userData.brand,
+            address: userData.address,
+            approved: false,
+          } as CustomerSchema;
+          break;
+      }
 
       // Save the user data in Firestore
       const userRef = db.collection(Collections.USERS).doc(userRecord.uid);
-      await userRef.set(newUser);
+      await userRef.set(newUser as CourierSchema | CustomerSchema);
 
       return {
         newUser,
@@ -49,7 +87,7 @@ const AuthService = {
       await auth.deleteUser(userId);
 
       // Delete user document from Firestore
-      const userRef = db.collection("users").doc(userId);
+      const userRef = db.collection(Collections.USERS).doc(userId);
       await userRef.delete();
 
       return true;

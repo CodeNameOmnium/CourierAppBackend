@@ -56,7 +56,13 @@ const CustomerService = {
       deliveryData.customer = customerRef; // Use plain JavaScript object
       deliveryData.status = DeliveryStatusEnum.CREATED;
       deliveryData.createdAt = admin.firestore.FieldValue.serverTimestamp();
-
+      deliveryData.history = [
+        {
+          status: DeliveryStatusEnum.CREATED,
+          createdAt: new Date(),
+          customer: customer,
+        },
+      ];
       await newDeliveryRef.set(deliveryData);
       deliveryId = newDeliveryRef.id;
       const deliveryDoc = await newDeliveryRef.get();
@@ -82,6 +88,11 @@ const CustomerService = {
 
       const deliveryDoc = await deliveryRef.get();
       const delivery = deliveryDoc.data() as DeliverySchema;
+      if (delivery.courier && delivery.status === DeliveryStatusEnum.CARRIED) {
+        delivery?.courier?.update({
+          deliveries: admin.firestore.FieldValue.arrayRemove(delivery),
+        });
+      }
       await deliveryRef.delete();
       return delivery;
     } catch (error) {

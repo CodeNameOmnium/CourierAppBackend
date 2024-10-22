@@ -1,17 +1,17 @@
 import { DeliveryStatusEnum } from "./StatusConstants";
 import { UserRoles } from "./UserRoles";
 
-export interface DeliverySchema extends Request {
+export interface DeliverySchema {
   id: string;
   address: string;
-  customer?: any;
-  courier?: any;
-  detail?: string;
+  customer: any;
+  courier: any;
+  detail: string;
   status: DeliveryStatusEnum;
   title: string;
   receiverName: string;
   receiverPhone: string;
-  createdAt?: any;
+  createdAt: any;
   history: {
     status: DeliveryStatusEnum;
     createdAt: any;
@@ -27,10 +27,9 @@ export interface DeliverySchema extends Request {
   }[];
 }
 
-export interface UserSchema extends Request {
+export interface UserSchema {
   uid: string;
   email: string;
-  password?: string;
   phone: string;
   role: UserRoles;
   createdAt?: any;
@@ -40,9 +39,9 @@ export interface CourierSchema extends UserSchema {
   fullname: string;
   role: UserRoles.COURIER;
   approved: boolean;
-  assignability?: boolean;
-  lastStatusUpdated?: any;
-  deliveries: DeliverySchema[];
+  assignability: boolean;
+  lastStatusUpdated: any;
+  deliveries: any[];
   location?: {
     latitude: number;
     longitude: number;
@@ -54,8 +53,39 @@ export interface CustomerSchema extends UserSchema {
   brand: string;
   role: UserRoles.CUSTOMER;
   address: string;
+  approved: boolean;
 }
 
 export interface AdminSchema extends UserSchema {
+  role: UserRoles.ADMIN;
+}
+
+export interface DeliveryRequestSchema extends Request {
+  address: string;
+  detail: string;
+  title: string;
+  receiverName: string;
+  receiverPhone: string;
+}
+
+export interface UserRequestSchema extends Request {
+  email: string;
+  password: string;
+  phone: string;
+  role: UserRoles;
+}
+
+export interface CourierRequestSchema extends UserRequestSchema {
+  fullname: string;
+  role: UserRoles.COURIER;
+}
+
+export interface CustomerRequestSchema extends UserRequestSchema {
+  brand: string;
+  address: string;
+  role: UserRoles.CUSTOMER;
+}
+
+export interface AdminRequestSchema extends UserRequestSchema {
   role: UserRoles.ADMIN;
 }
