@@ -99,8 +99,10 @@ const CourierService = {
         }),
       };
 
-      await deliveryRef.update(updatedDelivery);
       if (status === DeliveryStatusEnum.DELIVERED) {
+        //@ts-ignore
+        updatedDelivery.deliveredAt =
+          admin.firestore.FieldValue.serverTimestamp();
         await existingDelivery.courier?.update({
           deliveries: admin.firestore.FieldValue.arrayRemove(deliveryRef),
           assignability:
@@ -111,6 +113,7 @@ const CourierService = {
         DeliveryAssign.assignFirstUnassignedDelivery();
       }
 
+      await deliveryRef.update(updatedDelivery);
       const updatedDoc = await deliveryRef.get();
       return updatedDoc.data() as DeliverySchema;
     } catch (error) {

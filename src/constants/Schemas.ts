@@ -12,6 +12,7 @@ export interface DeliverySchema {
   receiverName: string;
   receiverPhone: string;
   createdAt: any;
+  deliveredAt?: any;
   history: {
     status: DeliveryStatusEnum;
     createdAt: any;

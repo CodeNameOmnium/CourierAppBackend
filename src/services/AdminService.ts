@@ -175,101 +175,130 @@ const AdminService = {
       return null;
     }
   },
+
+  ApproveCustomer: async (uid: string, approved: boolean): Promise<boolean> => {
+    try {
+      const customerRef = db.collection(Collections.USERS).doc(uid);
+      const customerDoc = await customerRef.get();
+
+      if (!customerDoc.exists) {
+        console.log("Customer is not found.");
+        return false;
+      }
+
+      await customerRef.update({ approved: approved });
+      return true;
+    } catch (error) {
+      return false;
+    }
+  },
   // GET: /admin/customer/dashboard/{id}
-  customerDeliveriedPackages: async (uid:string) => {
+  customerDeliveriedPackages: async (uid: string) => {
     try {
-        const deliveriesSnapshot = await db.collection('deliveries').get();
-        let count = 0;
+      const deliveriesSnapshot = await db.collection("deliveries").get();
+      let count = 0;
 
-        for (const doc of deliveriesSnapshot.docs) {
-            const deliveryData = doc.data();
-            const customerRef = deliveryData.customer;
+      for (const doc of deliveriesSnapshot.docs) {
+        const deliveryData = doc.data();
+        const customerRef = deliveryData.customer;
 
-            // customer alanının tanımlı olduğunu kontrol et
-            if (customerRef) {
-                const userDoc = await customerRef.get();
-                
-                // Eğer döküman varsa ve uid eşleşiyorsa sayacı artır
-                if (userDoc.exists && userDoc.id === uid && deliveryData.status == DeliveryStatusEnum.DELIVERED) {
-                    count++;
-                }
-            }
+        // customer alanının tanımlı olduğunu kontrol et
+        if (customerRef) {
+          const userDoc = await customerRef.get();
+
+          // Eğer döküman varsa ve uid eşleşiyorsa sayacı artır
+          if (
+            userDoc.exists &&
+            userDoc.id === uid &&
+            deliveryData.status == DeliveryStatusEnum.DELIVERED
+          ) {
+            count++;
+          }
         }
+      }
 
-        return({ count });
+      return { count };
     } catch (error) {
-        console.error("Error fetching deliveries: ", error);
-        return("Internal Server Error");
+      console.error("Error fetching deliveries: ", error);
+      return "Internal Server Error";
     }
   },
 
-  customerPendingPackages: async (uid:string) => {
+  customerPendingPackages: async (uid: string) => {
     try {
-        const deliveriesSnapshot = await db.collection('deliveries').get();
-        let count = 0;
+      const deliveriesSnapshot = await db.collection("deliveries").get();
+      let count = 0;
 
-        for (const doc of deliveriesSnapshot.docs) {
-            const deliveryData = doc.data();
-            const customerRef = deliveryData.customer;
+      for (const doc of deliveriesSnapshot.docs) {
+        const deliveryData = doc.data();
+        const customerRef = deliveryData.customer;
 
-            // customer alanının tanımlı olduğunu kontrol et
-            if (customerRef) {
-                const userDoc = await customerRef.get();
-                
-                // Eğer döküman varsa ve uid eşleşiyorsa sayacı artır
-                if (userDoc.exists && userDoc.id === uid && deliveryData.status == DeliveryStatusEnum.ASSIGNED) {
-                    count++;
-                }
-            }
+        // customer alanının tanımlı olduğunu kontrol et
+        if (customerRef) {
+          const userDoc = await customerRef.get();
+
+          // Eğer döküman varsa ve uid eşleşiyorsa sayacı artır
+          if (
+            userDoc.exists &&
+            userDoc.id === uid &&
+            deliveryData.status == DeliveryStatusEnum.ASSIGNED
+          ) {
+            count++;
+          }
         }
+      }
 
-        return({ count });
+      return { count };
     } catch (error) {
-        console.error("Error fetching deliveries: ", error);
-        return("Internal Server Error");
+      console.error("Error fetching deliveries: ", error);
+      return "Internal Server Error";
     }
   },
 
-  customerCreatedPackages: async (uid:string) => {
+  customerCreatedPackages: async (uid: string) => {
     try {
-        const deliveriesSnapshot = await db.collection('deliveries').get();
-        let count = 0;
+      const deliveriesSnapshot = await db.collection("deliveries").get();
+      let count = 0;
 
-        for (const doc of deliveriesSnapshot.docs) {
-            const deliveryData = doc.data();
-            const customerRef = deliveryData.customer;
+      for (const doc of deliveriesSnapshot.docs) {
+        const deliveryData = doc.data();
+        const customerRef = deliveryData.customer;
 
-            // customer alanının tanımlı olduğunu kontrol et
-            if (customerRef) {
-                const userDoc = await customerRef.get();
-                
-                // Eğer döküman varsa ve uid eşleşiyorsa sayacı artır
-                if (userDoc.exists && userDoc.id === uid && deliveryData.status == DeliveryStatusEnum.CREATED) {
-                    count++;
-                }
-            }
+        // customer alanının tanımlı olduğunu kontrol et
+        if (customerRef) {
+          const userDoc = await customerRef.get();
+
+          // Eğer döküman varsa ve uid eşleşiyorsa sayacı artır
+          if (
+            userDoc.exists &&
+            userDoc.id === uid &&
+            deliveryData.status == DeliveryStatusEnum.CREATED
+          ) {
+            count++;
+          }
         }
+      }
 
-        return({ count });
+      return { count };
     } catch (error) {
-        console.error("Error fetching deliveries: ", error);
-        return("Internal Server Error");
+      console.error("Error fetching deliveries: ", error);
+      return "Internal Server Error";
     }
   },
-  
+
   // GET: /admin/courier/dashboard/{id}
   courierAssignCount: async (uid: string) => {
     try {
-      const courierRef = db.collection('users').doc(uid);
+      const courierRef = db.collection("users").doc(uid);
       const deliveriesRef = db.collection("deliveries");
 
-    const completeDeliveriesQuery = deliveriesRef
-            .where("status", "==", DeliveryStatusEnum.ASSIGNED)
-            .where("courier", "==", courierRef);
-    
-    const snapshot = await completeDeliveriesQuery.get();
-    const count = snapshot.size;
-    return { count };
+      const completeDeliveriesQuery = deliveriesRef
+        .where("status", "==", DeliveryStatusEnum.ASSIGNED)
+        .where("courier", "==", courierRef);
+
+      const snapshot = await completeDeliveriesQuery.get();
+      const count = snapshot.size;
+      return { count };
     } catch (error) {
       return error;
     }
@@ -277,31 +306,31 @@ const AdminService = {
 
   courierDailyDeliveriedPackage: async (uid: string) => {
     try {
-        // Günün başlangıcı ve sonu
-        const start = new Date();
-        start.setHours(0, 0, 0, 0);
+      // Günün başlangıcı ve sonu
+      const start = new Date();
+      start.setHours(0, 0, 0, 0);
 
-        const end = new Date();
-        end.setHours(23, 59, 59, 999);
+      const end = new Date();
+      end.setHours(23, 59, 59, 999);
 
-        // Kurye referansını oluştur
-        const courierRef = db.collection('users').doc(uid);
-        const deliveriesRef = db.collection("deliveries");
+      // Kurye referansını oluştur
+      const courierRef = db.collection("users").doc(uid);
+      const deliveriesRef = db.collection("deliveries");
 
-        // Teslimat sorgusunu oluştur
-        const completeDeliveriesQuery = deliveriesRef
-            .where("status", "==", DeliveryStatusEnum.DELIVERED)
-            .where("createdAt", ">=", start)
-            .where("completedAt", "<=", end)
-            .where("courier", "==", courierRef);
+      // Teslimat sorgusunu oluştur
+      const completeDeliveriesQuery = deliveriesRef
+        .where("status", "==", DeliveryStatusEnum.DELIVERED)
+        .where("createdAt", ">=", start)
+        .where("completedAt", "<=", end)
+        .where("courier", "==", courierRef);
 
-        // Sorguyu çalıştır
-        const snapshot = await completeDeliveriesQuery.get();
+      // Sorguyu çalıştır
+      const snapshot = await completeDeliveriesQuery.get();
 
-        // Teslimat sayısını al
-        const count = snapshot.size;
+      // Teslimat sayısını al
+      const count = snapshot.size;
 
-        return { count };
+      return { count };
     } catch (error) {
       return error; // Hata döndür
     }
@@ -310,13 +339,13 @@ const AdminService = {
   courierAllTimeDeliveried: async (uid: string) => {
     try {
       // Kurye referansını oluştur
-      const courierRef = db.collection('users').doc(uid);
+      const courierRef = db.collection("users").doc(uid);
       const deliveriesRef = db.collection("deliveries");
 
       // Teslimat sorgusunu oluştur
       const completeDeliveriesQuery = deliveriesRef
-          .where("status", "==", DeliveryStatusEnum.DELIVERED)
-          .where("courier", "==", courierRef);
+        .where("status", "==", DeliveryStatusEnum.DELIVERED)
+        .where("courier", "==", courierRef);
 
       // Sorguyu çalıştır
       const snapshot = await completeDeliveriesQuery.get();
@@ -332,20 +361,19 @@ const AdminService = {
 
   courierCarryCount: async (uid: string) => {
     try {
-      const courierRef = db.collection('users').doc(uid);
+      const courierRef = db.collection("users").doc(uid);
       const deliveriesRef = db.collection("deliveries");
 
-    const completeDeliveriesQuery = deliveriesRef
-            .where("status", "==", DeliveryStatusEnum.CARRIED)
-            .where("courier", "==", courierRef);
-    
-    const snapshot = await completeDeliveriesQuery.get();
-    const count = snapshot.size;
-    return { count };
+      const completeDeliveriesQuery = deliveriesRef
+        .where("status", "==", DeliveryStatusEnum.CARRIED)
+        .where("courier", "==", courierRef);
+
+      const snapshot = await completeDeliveriesQuery.get();
+      const count = snapshot.size;
+      return { count };
     } catch (error) {
       return error;
     }
-    
   },
 };
 

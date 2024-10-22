@@ -13,6 +13,48 @@ import DeliveryAssign from "../managers/DeliveryAssign";
 const db = admin.firestore();
 
 const CustomerService = {
+  DeliveriesQuery: async (
+    customerId: string,
+    status: DeliveryStatusEnum,
+    startDate?: Date,
+    endDate?: Date
+  ): Promise<any> => {
+    if (!customerId) return { error: "Internal server error customerId" };
+    if (status === undefined) return { error: "Internal server error status" };
+
+    try {
+      const customerRef = db.collection(Collections.USERS).doc(customerId);
+      const deliveriesRef = db.collection(Collections.DELIVERIES);
+      let compDeliveriesQuery;
+
+      // Convert Date to Firestore Timestamp using Admin SDK
+      const startTimestamp = startDate
+        ? admin.firestore.Timestamp.fromDate(startDate)
+        : null;
+      const endTimestamp = endDate
+        ? admin.firestore.Timestamp.fromDate(endDate)
+        : null;
+
+      if (startTimestamp && endTimestamp) {
+        compDeliveriesQuery = deliveriesRef
+          .where("customer", "==", customerRef)
+          .where("status", "==", status)
+          .where("deliveredAt", ">=", startTimestamp)
+          .where("deliveredAt", "<=", endTimestamp);
+      } else {
+        compDeliveriesQuery = deliveriesRef
+          .where("customer", "==", customerRef)
+          .where("status", "==", status);
+      }
+
+      const snapshot = await compDeliveriesQuery.get();
+      return snapshot;
+    } catch (error) {
+      console.error("Query error:", error); // Log error for debugging
+      return { error: "Internal server error" };
+    }
+  },
+
   getDeliveryById: async (
     deliveryId: string
   ): Promise<DeliverySchema | null> => {
@@ -88,7 +130,10 @@ const CustomerService = {
 
       const deliveryDoc = await deliveryRef.get();
       const delivery = deliveryDoc.data() as DeliverySchema;
-      if (delivery.courier && delivery.status === DeliveryStatusEnum.CARRIED) {
+      if (delivery.status === DeliveryStatusEnum.CARRIED) {
+        return null;
+      }
+      if (delivery.courier) {
         delivery?.courier?.update({
           deliveries: admin.firestore.FieldValue.arrayRemove(delivery),
         });

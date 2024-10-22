@@ -16,3 +16,18 @@ import AdminService from "./services/AdminService";
 // AdminService.courierAssignCount("B2fWo2hqC3P4pTMg3pbFBfwkKBG3").then((response) => {
 //        console.log(response);
 // })
+
+// const start = new Date();
+// start.setHours(0, 0, 0, 0); // Günün başlangıcı
+
+// const end = new Date();
+// end.setHours(23, 59, 59, 999); // Günün sonu
+
+// CustomerService.DeliveriesQuery(
+//   "C0ApDZjqp3MZJTiYVrGeL2sU4gM2",
+//   DeliveryStatusEnum.DELIVERED,
+//   start,
+//   end
+// ).then((response) => {
+//   console.log(response?.size);
+// });

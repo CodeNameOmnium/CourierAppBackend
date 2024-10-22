@@ -5,10 +5,131 @@ import { DeliverySchema } from "../constants/Schemas";
 import UserService from "../services/UserService";
 import { UserRoles } from "../constants/UserRoles";
 import DeliveryAssign from "../managers/DeliveryAssign";
+import { DeliveryStatusEnum } from "../constants/StatusConstants";
+import verifyCustomer from "../middleware/verifyCustomer";
 
 const router = express.Router();
 
-router.use(verifyToken);
+router.use(verifyToken, verifyCustomer);
+
+/**
+ * @swagger
+ * /customer/dashboard:
+ *   get:
+ *     summary: Get dashboard metrics for deliveries
+ *     description: Retrieves daily delivered count, monthly delivered count, all-time delivered count, and pending count for a customer.
+ *     tags:
+ *       - Customer
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     responses:
+ *       200:
+ *         description: Dashboard data retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 dailyDeliveredCount:
+ *                   type: integer
+ *                   example: 5
+ *                   description: Number of deliveries completed today
+ *                 monthlyDeliveredCount:
+ *                   type: integer
+ *                   example: 30
+ *                   description: Number of deliveries completed this month
+ *                 allTimeDeliveredCount:
+ *                   type: integer
+ *                   example: 120
+ *                   description: Total number of deliveries completed by the customer
+ *                 pendingCount:
+ *                   type: integer
+ *                   example: 7
+ *                   description: Number of pending deliveries for the customer
+ *       401:
+ *         description: Unauthorized (if the user token is invalid or missing)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   example: "Unauthorized"
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   example: "Internal server error"
+ */
+
+router.get("/dashboard", async (req: any, res: any) => {
+  try {
+    const customerId = req.user.user_id; // Assuming user is authenticated and customer ID is available in `req.user`
+
+    // Get current date for daily and monthly filters
+    const now = new Date();
+    const startOfDay = new Date(now);
+    startOfDay.setHours(0, 0, 0, 0); // Start of today
+    const endOfDay = new Date(now);
+
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1); // Start of the month
+    const endOfMonth = new Date(); // End of the month
+
+    // Firestore queries
+    const dailyDeliveredQuery = CustomerService.DeliveriesQuery(
+      customerId,
+      DeliveryStatusEnum.DELIVERED,
+      startOfDay,
+      endOfDay
+    );
+
+    const monthlyDeliveredQuery = CustomerService.DeliveriesQuery(
+      customerId,
+      DeliveryStatusEnum.DELIVERED,
+      startOfMonth,
+      endOfMonth
+    );
+
+    const allTimeDeliveredQuery = CustomerService.DeliveriesQuery(
+      customerId,
+      DeliveryStatusEnum.DELIVERED
+    );
+
+    const pendingQuery = CustomerService.DeliveriesQuery(
+      customerId,
+      DeliveryStatusEnum.CREATED
+    );
+
+    // Execute all queries in parallel
+    const [dailyDelivered, monthlyDelivered, allTimeDelivered, pending] =
+      await Promise.all([
+        dailyDeliveredQuery,
+        monthlyDeliveredQuery,
+        allTimeDeliveredQuery,
+        pendingQuery,
+      ]);
+
+    // Construct response data
+    const responseData = {
+      dailyDeliveredCount: dailyDelivered.size || 0,
+      monthlyDeliveredCount: monthlyDelivered.size || 0,
+      allTimeDeliveredCount: allTimeDelivered.size || 0,
+      pendingCount: pending.size || 0,
+    };
+
+    // Send response
+    res.status(200).json(responseData);
+  } catch (error) {
+    console.error("Error in /dashboard route:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
 
 /**
  * @swagger
@@ -71,11 +192,6 @@ router.use(verifyToken);
  */
 router.get("/delivery/:id", async (req: any, res: any) => {
   try {
-    const role = await UserService.getUserRole(req.user.user_id);
-    if (!role || role !== UserRoles.CUSTOMER) {
-      return res.status(401).json({ error: "User is not a Customer" });
-    }
-
     const deliveryId = req.params.id;
     const delivery = await CustomerService.getDeliveryById(deliveryId);
 
@@ -163,83 +279,80 @@ router.post("/delivery/create", async (req: any, res: any) => {
   }
 });
 
-// /**
-//  * @swagger
-//  * /customer/delivery/{id}:
-//  *   delete:
-//  *     summary: Delete a delivery
-//  *     description: Deletes a specific delivery by ID. Only accessible by users with the 'CUSTOMER' role.
-//  *     tags:
-//  *       - Customer
-//  *     parameters:
-//  *       - in: path
-//  *         name: id
-//  *         required: true
-//  *         description: The ID of the delivery to delete
-//  *         schema:
-//  *           type: string
-//  *     security:
-//  *       - bearerAuth: []  # Assumes you're using bearer token authentication
-//  *     responses:
-//  *       201:
-//  *         description: Delivery deleted successfully
-//  *         content:
-//  *           application/json:
-//  *             schema:
-//  *               type: object
-//  *               properties:
-//  *                 delivery:
-//  *                   type: object
-//  *                   description: The details of the deleted delivery
-//  *       400:
-//  *         description: Delivery not deleted (invalid request or failure)
-//  *         content:
-//  *           application/json:
-//  *             schema:
-//  *               type: object
-//  *               properties:
-//  *                 error:
-//  *                   type: string
-//  *                   example: "Delivery not deleted"
-//  *       401:
-//  *         description: Unauthorized (if the user is not a customer or token is invalid)
-//  *         content:
-//  *           application/json:
-//  *             schema:
-//  *               type: object
-//  *               properties:
-//  *                 error:
-//  *                   type: string
-//  *                   example: "User is not a Customer"
-//  *       500:
-//  *         description: Internal server error
-//  *         content:
-//  *           application/json:
-//  *             schema:
-//  *               type: object
-//  *               properties:
-//  *                 error:
-//  *                   type: string
-//  *                   example: "Error message"
-//  */
-// router.delete("/delivery/:id", async (req: any, res: any) => {
-//   try {
-//     const deliveryId = req.params.id;
-//     const role = await UserService.getUserRole(req.user.user_id);
-//     if (!role || role !== UserRoles.CUSTOMER) {
-//       throw new Error("User is not a Customer");
-//     }
-//     const delivery = await CustomerService.deleteDelivery(deliveryId);
-//     if (delivery) {
-//       res.status(201).json(delivery);
-//     } else {
-//       res.status(400).json({ error: "Delivery not deleted" });
-//     }
-//   } catch (error: any) {
-//     console.error("Error creating delivery:", error);
-//     res.status(500).json({ error: "Error creating delivery:" });
-//   }
-// });
+/**
+ * @swagger
+ * /customer/delivery/{id}:
+ *   delete:
+ *     summary: Delete a delivery
+ *     description: Deletes a specific delivery by ID. Only accessible by users with the 'CUSTOMER' role.
+ *     tags:
+ *       - Customer
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: The ID of the delivery to delete
+ *         schema:
+ *           type: string
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     responses:
+ *       201:
+ *         description: Delivery deleted successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 delivery:
+ *                   type: object
+ *                   description: The details of the deleted delivery
+ *       400:
+ *         description: Delivery not deleted (invalid request or failure)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   example: "Delivery not deleted"
+ *       401:
+ *         description: Unauthorized (if the user is not a customer or token is invalid)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   example: "User is not a Customer"
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   example: "Error message"
+ */
+router.delete("/delivery/:id", async (req: any, res: any) => {
+  try {
+    const deliveryId = req.params.id;
+
+    const delivery = await CustomerService.deleteDelivery(deliveryId);
+    if (delivery) {
+      res.status(201).json(delivery);
+    } else {
+      res.status(400).json({ error: "Delivery not deleted" });
+    }
+  } catch (error: any) {
+    console.error("Error creating delivery:", error);
+    res.status(500).json({ error: "Error creating delivery:" });
+  }
+});
 
 /**
  * @swagger
@@ -323,11 +436,6 @@ router.post("/delivery/create", async (req: any, res: any) => {
 router.put("/delivery/update/:id", async (req: any, res: any) => {
   try {
     const deliveryId = req.params.id;
-    const role = await UserService.getUserRole(req.user.user_id);
-
-    if (!role || role !== UserRoles.CUSTOMER) {
-      return res.status(401).json({ error: "User is not a Customer" });
-    }
 
     const updatedData = req.body;
     const updatedDelivery = await CustomerService.updateDelivery(
@@ -407,10 +515,6 @@ router.put("/delivery/update/:id", async (req: any, res: any) => {
  */
 router.get("/delivery/auto-assign/:id", async (req: any, res: any) => {
   try {
-    const role = await UserService.getUserRole(req.user.user_id);
-    if (!role || role !== UserRoles.CUSTOMER) {
-      throw new Error("User is not a Customer");
-    }
     const courierId: string = req.params.id;
     const newDeliveryData = await DeliveryAssign.findBestCourier(courierId);
     if (newDeliveryData) {

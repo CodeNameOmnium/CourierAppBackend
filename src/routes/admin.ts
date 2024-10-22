@@ -186,6 +186,80 @@ router.patch("/courier/unapprove/:id", async (req: any, res: any) => {
   res.json(CourierUnApprove);
 });
 
+/**
+ * @swagger
+ * /admin/customer/approve/{id}:
+ *   patch:
+ *     summary: Approve a customer by ID
+ *     security:
+ *       - bearerAuth: []  # Bearer token authentication kullanıyorsanız
+ *     tags:
+ *       - Admin
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: ID of the customer to approve
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Customer approved successfully
+ *       404:
+ *         description: Customer not found
+ *       500:
+ *         description: Internal server error
+ */
+router.patch("/customer/approve/:id", async (req: any, res: any) => {
+  try {
+    const result = await AdminService.ApproveCustomer(req.params.id, true);
+    if (result) {
+      res.status(201);
+    } else {
+      res.status(500).json({ error: "Error approving customer" });
+    }
+  } catch (error) {
+    res.status(500).json({ error: "Error approving customer" });
+  }
+});
+
+/**
+ * @swagger
+ * /admin/customer/unapprove/{id}:
+ *   patch:
+ *     summary: UnApprove a customer by ID
+ *     security:
+ *       - bearerAuth: []  # Bearer token authentication kullanıyorsanız
+ *     tags:
+ *       - Admin
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: ID of the customer to unapprove
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Customer approved successfully
+ *       404:
+ *         description: Customer not found
+ *       500:
+ *         description: Internal server error
+ */
+router.patch("/customer/unapprove/:id", async (req: any, res: any) => {
+  try {
+    const result = await AdminService.ApproveCustomer(req.params.id, false);
+    if (result) {
+      res.status(201);
+    } else {
+      res.status(500).json({ error: "Error unapproving customer" });
+    }
+  } catch (error) {
+    res.status(500).json({ error: "Error unapproving customer" });
+  }
+});
+
 // router.get("customer/dashboard/:id", async (req:any, res:any) => {
 //   res.json( await AdminService.customerPendingPackage(req.params.id));
 // })
