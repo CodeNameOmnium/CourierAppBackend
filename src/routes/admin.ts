@@ -186,4 +186,8 @@ router.patch("/courier/unapprove/:id", async (req: any, res: any) => {
   res.json(CourierUnApprove);
 });
 
+// router.get("customer/dashboard/:id", async (req:any, res:any) => {
+//   res.json( await AdminService.customerPendingPackage(req.params.id));
+// })
+
 export default router;
