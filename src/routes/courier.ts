@@ -10,9 +10,9 @@ router.use(verifyToken, verifyCourier);
 
 /**
  * @swagger
- * /courier/update-delivery-status/{id}:
+ * /courier/deliver/{id}:
  *   patch:
- *     summary: Update delivery status
+ *     summary: Update delivery status to "Delivered"
  *     tags: [Courier]
  *     parameters:
  *       - in: path
@@ -20,23 +20,12 @@ router.use(verifyToken, verifyCourier);
  *         schema:
  *           type: string
  *         required: true
- *         description: Delivery ID
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               status:
- *                 type: string
- *                 enum: [PENDING, IN_TRANSIT, DELIVERED, CANCELED]
- *                 description: New delivery status
+ *         description: ID of the delivery to update
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       201:
- *         description: Delivery status updated successfully
+ *         description: Delivery status updated to "Delivered"
  *         content:
  *           application/json:
  *             schema:
@@ -44,22 +33,24 @@ router.use(verifyToken, verifyCourier);
  *               properties:
  *                 delivery:
  *                   type: object
- *                   description: Updated delivery details
+ *                   properties:
+ *                     status:
+ *                       type: string
+ *                       example: "Delivered"
  *       400:
  *         description: Delivery not updated
  *       500:
  *         description: Internal server error
  */
-router.patch("/update-delivery-status/:id", async (req: any, res: any) => {
+router.patch("/deliver/:id", async (req: any, res: any) => {
   try {
-    const status: DeliveryStatusEnum = req.body.status;
     const courierId = req.user.user_id;
     const deliveryId = req.params.id;
 
     const updatedDelivery = await CourierService.updateDeliveryStatus(
       courierId,
       deliveryId,
-      status
+      DeliveryStatusEnum.DELIVERED
     );
     if (updatedDelivery) {
       res.status(201).json(updatedDelivery);
