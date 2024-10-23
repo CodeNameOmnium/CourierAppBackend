@@ -2,7 +2,12 @@
 import express, { Request, Response } from "express";
 import CustomerService from "../services/CustomerService";
 import verifyToken from "../middleware/verifyToken";
-import { CourierSchema, CustomerSchema } from "../constants/Schemas";
+import {
+  CourierRequestSchema,
+  CourierSchema,
+  CustomerRequestSchema,
+  CustomerSchema,
+} from "../constants/Schemas";
 import UserService from "../services/UserService";
 import { UserRoles } from "../constants/UserRoles";
 import AuthService from "../services/AuthService";
@@ -62,7 +67,7 @@ const router = express.Router();
  */
 router.post("/signup", async (req: any, res: any) => {
   try {
-    const userData: CourierSchema | CustomerSchema = req.body;
+    const userData: CourierRequestSchema | CustomerRequestSchema = req.body;
     const { newUser, customToken } = await AuthService.signUp(userData);
     res.status(201).json({ newUser, customToken });
   } catch (error: any) {

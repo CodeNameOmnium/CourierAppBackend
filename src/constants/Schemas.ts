@@ -51,7 +51,7 @@ export interface CourierSchema extends UserSchema {
 }
 
 export interface CustomerSchema extends UserSchema {
-  brand: string;
+  companyName: string;
   role: UserRoles.CUSTOMER;
   address: string;
   approved: boolean;
@@ -82,7 +82,7 @@ export interface CourierRequestSchema extends UserRequestSchema {
 }
 
 export interface CustomerRequestSchema extends UserRequestSchema {
-  brand: string;
+  companyName: string;
   address: string;
   role: UserRoles.CUSTOMER;
 }

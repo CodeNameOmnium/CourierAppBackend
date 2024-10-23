@@ -18,12 +18,6 @@ const AuthService = {
     userData: Partial<CourierRequestSchema | CustomerRequestSchema>
   ): Promise<any | null> => {
     try {
-      if (userData.role === UserRoles.CUSTOMER) {
-        userData = userData as CustomerRequestSchema;
-      } else if (userData.role === UserRoles.COURIER) {
-        userData = userData as CourierRequestSchema;
-      }
-
       const { email, password, phone, role } = userData;
       // Create a new user with email and password in Firebase Auth
       const userRecord = await auth.createUser({
@@ -59,7 +53,7 @@ const AuthService = {
             phone: phone,
             role: role,
             createdAt: admin.firestore.FieldValue.serverTimestamp(),
-            brand: userData.brand,
+            companyName: userData.companyName,
             address: userData.address,
             approved: false,
           } as CustomerSchema;
