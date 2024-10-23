@@ -6,6 +6,7 @@ import { UserRoles } from "../constants/UserRoles";
 import { DeliveryStatusEnum } from "../constants/StatusConstants";
 import { CourierSchema } from "../constants/Schemas";
 import { Collections } from "../constants/Collections";
+import { assert } from "console";
 
 const router = express.Router();
 router.use(verifyToken, verifyAdmin);
@@ -41,15 +42,13 @@ const AdminService = {
       return { error: "Error fetching all couriers" };
     }
   },
-
+  
   ActiveCustomers: async () => {
     try {
       const customerRef = db.collection("users");
-      const activeCustomersQuery = customerRef.where(
-        "role",
-        "==",
-        UserRoles.CUSTOMER
-      );
+      const activeCustomersQuery = customerRef
+        .where("role", "==", UserRoles.CUSTOMER)
+        .where("approved", "==", true);
 
       const snapshot = await activeCustomersQuery.get();
       const count = snapshot.size; // Aktif müşteri sayısını al
@@ -72,8 +71,8 @@ const AdminService = {
       const deliveriesRef = db.collection("deliveries");
       const compDeliveriesQuery = deliveriesRef
         .where("status", "==", DeliveryStatusEnum.DELIVERED) // Teslimat durumu
-        .where("createdAt", ">=", start)
-        .where("completedAt", "<=", end);
+        .where("deliveriedAt", ">=", start)
+        .where("deliveriedAt", "<=", end);
 
       const snapshot = await compDeliveriesQuery.get();
       const count = snapshot.size; // Bugün tamamlanan teslimat sayısını al
@@ -375,6 +374,53 @@ const AdminService = {
       return error;
     }
   },
+
+  assignableCourier: async () => {
+    try {
+      const courierRef = db.collection("users");
+      const completeDeliveriesQuery = courierRef
+        .where("role", "==", UserRoles.COURIER)
+        .where("assignability", "==", true);
+
+      const snapshot = await completeDeliveriesQuery.get();
+      const count = snapshot.size;
+      return { count };
+    } catch (error) {
+      console.log(error);
+      return error;
+    }
+  },
+
+  approvedCourier: async () => {
+    try {
+      const courierRef = db.collection("users");
+      const approvedCourierQuery = courierRef
+        .where("role", "==", UserRoles.COURIER)
+        .where("approved", "==", true);
+        const snapshot = await approvedCourierQuery.get();
+        const count = snapshot.size;
+        return { count };
+    } catch (error) {
+        console.log(error);
+        return error;
+    }
+  },
+
+  workingCourier: async () => {
+    try {
+      const couriersRef = await db.collection("users")
+        .where("role", "==", UserRoles.COURIER)
+        .where("status", "==", DeliveryStatusEnum.CARRIED)
+        .get();
+
+      const count = couriersRef.size;
+      return ({ count });
+    } catch (error) {
+      console.log(error);
+      return null;
+    }
+  }
+
 };
 
 export default AdminService;
