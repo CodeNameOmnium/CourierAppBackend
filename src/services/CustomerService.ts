@@ -109,7 +109,7 @@ const CustomerService = {
       deliveryId = newDeliveryRef.id;
       const deliveryDoc = await newDeliveryRef.get();
       const delivery = deliveryDoc.data() as DeliverySchema;
-
+      DeliveryAssign.addUnassignedDelivery(delivery);
       return delivery;
     } catch (error) {
       console.error("Error creating delivery request:", error);
