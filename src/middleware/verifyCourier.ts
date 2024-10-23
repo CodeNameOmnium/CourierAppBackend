@@ -30,14 +30,22 @@ class VerifyCourier {
     const tokenData = VerifyCourier.getToken(token);
 
     if (tokenData?.user?.role === UserRoles.COURIER) {
-      return true;
+      if (tokenData.user.approved) {
+        return true;
+      } else {
+        return false;
+      }
     }
 
     const user = await UserService.getUser(userId);
     if (user?.role === UserRoles.COURIER) {
-      //@ts-ignore
-      VerifyCourier.addToken(token, user);
-      return true;
+      if (user.approved) {
+        //@ts-ignore
+        VerifyCourier.addToken(token, user);
+        return true;
+      } else {
+        return false;
+      }
     }
 
     return false;
@@ -57,11 +65,11 @@ const verifyCourier = async (
     if (verified) {
       next();
     } else {
-      return res.status(401).json({ error: "User is not a courier" });
+      return res.status(401).json({ error: "User is not a approved courier" });
     }
   } catch (error) {
     console.error("Token verification error:", error);
-    return res.status(401).json({ error: "User is not a courier" });
+    return res.status(401).json({ error: "User is not a approved courier" });
   }
 };
 

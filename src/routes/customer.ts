@@ -2,8 +2,6 @@ import express, { Request, Response } from "express";
 import CustomerService from "../services/CustomerService";
 import verifyToken from "../middleware/verifyToken";
 import { DeliverySchema } from "../constants/Schemas";
-import UserService from "../services/UserService";
-import { UserRoles } from "../constants/UserRoles";
 import DeliveryAssign from "../managers/DeliveryAssign";
 import { DeliveryStatusEnum } from "../constants/StatusConstants";
 import verifyCustomer from "../middleware/verifyCustomer";
@@ -67,7 +65,6 @@ router.use(verifyToken, verifyCustomer);
  *                   type: string
  *                   example: "Internal server error"
  */
-
 router.get("/dashboard", async (req: any, res: any) => {
   try {
     const customerId = req.user.user_id; // Assuming user is authenticated and customer ID is available in `req.user`

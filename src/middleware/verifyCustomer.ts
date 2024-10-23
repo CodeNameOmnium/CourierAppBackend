@@ -30,16 +30,23 @@ class VerifyCustomer {
     const tokenData = VerifyCustomer.getToken(token);
 
     if (tokenData?.user?.role === UserRoles.CUSTOMER) {
-      return true;
+      if (tokenData.user.approved) {
+        return true;
+      } else {
+        return false;
+      }
     }
 
     const user = await UserService.getUser(userId);
     if (user?.role === UserRoles.CUSTOMER) {
-      //@ts-ignore
-      VerifyCustomer.addToken(token, user);
-      return true;
+      if (user.approved) {
+        //@ts-ignore
+        VerifyCustomer.addToken(token, user);
+        return true;
+      } else {
+        return false;
+      }
     }
-
     return false;
   }
 }
@@ -57,11 +64,11 @@ const verifyCustomer = async (
     if (verified) {
       next();
     } else {
-      return res.status(401).json({ error: "User is not a customer" });
+      return res.status(401).json({ error: "User is not a approved customer" });
     }
   } catch (error) {
     console.error("Token verification error:", error);
-    return res.status(401).json({ error: "User is not a customer" });
+    return res.status(401).json({ error: "User is not a approved customer" });
   }
 };
 

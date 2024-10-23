@@ -72,42 +72,6 @@ router.patch("/update-delivery-status/:id", async (req: any, res: any) => {
   }
 });
 
-// /**
-//  * @swagger
-//  * /courier/all-deliveries:
-//  *   get:
-//  *     summary: Get assigned deliveries for the courier
-//  *     tags: [Courier]
-//  *     security:
-//  *       - bearerAuth: []
-//  *     responses:
-//  *       200:
-//  *         description: A list of assigned deliveries
-//  *         content:
-//  *           application/json:
-//  *             schema:
-//  *               type: object
-//  *               properties:
-//  *                 deliveries:
-//  *                   type: array
-//  *                   items:
-//  *                     type: object
-//  *                     description: Delivery details
-//  *       500:
-//  *         description: Internal server error
-//  */
-// router.get("/all-deliveries", async (req: any, res: any) => {
-//   try {
-//     const courierId = req.user.user_id;
-//     const deliveries = await CourierService.getAssignedDeliveries(courierId);
-
-//     res.status(200).json(deliveries);
-//   } catch (error: any) {
-//     console.error("Error fetching deliveries:", error);
-//     res.status(500).json({ error: "Error fetching deliveries:" });
-//   }
-// });
-
 /**
  * @swagger
  * /courier/update-location:
