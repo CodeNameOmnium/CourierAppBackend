@@ -3,6 +3,7 @@ import admin from "firebase-admin";
 import verifyToken from "../middleware/verifyToken";
 import verifyAdmin from "../middleware/verifyAdmin";
 import AdminService from "../services/AdminService";
+import { DeliveryRequestSchema } from "../constants/Schemas";
 
 const router = express.Router();
 router.use(verifyToken, verifyAdmin);
@@ -331,16 +332,78 @@ router.patch("/customer/unapprove/:id", async (req: any, res: any) => {
  *                   type: string
  *                   description: Error message
  */
-router.get("/customer/dashboard/:id", async (req:any, res:any) => {
-  const customerCreatedPackage = await AdminService.customerCreatedPackages(req.params.id);
-  const customerPendingPackage = await AdminService.customerPendingPackages(req.params.id);
-  const customerDeliveriedPackages = await AdminService.customerDeliveriedPackages(req.params.id);
+router.get("/customer/dashboard/:id", async (req: any, res: any) => {
+  const customerCreatedPackage = await AdminService.customerCreatedPackages(
+    req.params.id
+  );
+  const customerPendingPackage = await AdminService.customerPendingPackages(
+    req.params.id
+  );
+  const customerDeliveriedPackages =
+    await AdminService.customerDeliveriedPackages(req.params.id);
   const respData = {
-    CustomerCreatedPackage : customerCreatedPackage,
+    CustomerCreatedPackage: customerCreatedPackage,
     CustomerPendingPackage: customerPendingPackage,
-    CustomerDeliveriedPackage: customerDeliveriedPackages
+    CustomerDeliveriedPackage: customerDeliveriedPackages,
   };
   res.json(respData);
-})
+});
 
+/**
+ * @swagger
+ * /admin/customer/delivery/create:
+ *   post:
+ *     summary: Create a new delivery
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               title:
+ *                 type: string
+ *                 description: The title of the delivery.
+ *               detail:
+ *                 type: string
+ *                 description: The details of the delivery.
+ *               address:
+ *                 type: string
+ *                 description: The delivery address.
+ *             required:
+ *               - title
+ *               - detail
+ *               - address
+ *             example:
+ *               title: "Book"
+ *               detail: "Book to deliver"
+ *               address: "123 Delivery St, City, Country"
+ *     responses:
+ *       201:
+ *         description: Delivery created successfully
+ *       500:
+ *         description: Internal server error
+ */
+router.post("/customer/delivery/create", async (req: any, res: any) => {
+  try {
+    console.log("/customer/delivery/create");
+
+    const deliveryData: DeliveryRequestSchema = req.body;
+
+    // Validate incoming data
+    if (!deliveryData) {
+      console.log("Customer Delivery Create Error: Invalid data");
+      return res.status(400).json({ error: "Invalid data" });
+    }
+
+    const delivery = await AdminService.createDelivery(deliveryData);
+    res.status(201).json(delivery);
+  } catch (error: any) {
+    console.error("Error creating delivery:", error);
+    res.status(500).json({ error: "Error creating delivery:" });
+  }
+});
 export default router;

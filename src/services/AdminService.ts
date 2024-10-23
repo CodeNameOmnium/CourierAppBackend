@@ -4,7 +4,7 @@ import verifyToken from "../middleware/verifyToken";
 import verifyAdmin from "../middleware/verifyAdmin";
 import { UserRoles } from "../constants/UserRoles";
 import { DeliveryStatusEnum } from "../constants/StatusConstants";
-import { CourierSchema } from "../constants/Schemas";
+import { CourierSchema, DeliverySchema } from "../constants/Schemas";
 import { Collections } from "../constants/Collections";
 
 const router = express.Router();
@@ -215,7 +215,7 @@ const AdminService = {
         }
       }
 
-      return (count);
+      return count;
     } catch (error) {
       console.error("Error fetching deliveries: ", error);
       return "Internal Server Error";
@@ -246,7 +246,7 @@ const AdminService = {
         }
       }
 
-      return (count);
+      return count;
     } catch (error) {
       console.error("Error fetching deliveries: ", error);
       return "Internal Server Error";
@@ -277,7 +277,7 @@ const AdminService = {
         }
       }
 
-      return (count);
+      return count;
     } catch (error) {
       console.error("Error fetching deliveries: ", error);
       return "Internal Server Error";
@@ -396,30 +396,52 @@ const AdminService = {
       const approvedCourierQuery = courierRef
         .where("role", "==", UserRoles.COURIER)
         .where("approved", "==", true);
-        const snapshot = await approvedCourierQuery.get();
-        const count = snapshot.size;
-        return { count };
+      const snapshot = await approvedCourierQuery.get();
+      const count = snapshot.size;
+      return { count };
     } catch (error) {
-        console.log(error);
-        return error;
+      console.log(error);
+      return error;
     }
   },
 
   workingCourier: async () => {
     try {
-      const couriersRef = await db.collection("users")
+      const couriersRef = await db
+        .collection("users")
         .where("role", "==", UserRoles.COURIER)
         .where("status", "==", DeliveryStatusEnum.CARRIED)
         .get();
 
       const count = couriersRef.size;
-      return ({ count });
+      return { count };
     } catch (error) {
       console.log(error);
       return null;
     }
-  }
+  },
 
+  createDelivery: async (delivery: Partial<DeliverySchema>) => {
+    try {
+      const deliveryRef = db.collection("deliveries").doc();
+      await deliveryRef.set({
+        ...delivery,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        history: [],
+        status: DeliveryStatusEnum.CREATED,
+      });
+      const deliveryDoc = await deliveryRef.get();
+
+      if (!deliveryDoc.exists) {
+        return null;
+      }
+
+      return deliveryDoc.data() as DeliverySchema;
+    } catch (error) {
+      console.log(error);
+      return null;
+    }
+  },
 };
 
 export default AdminService;
