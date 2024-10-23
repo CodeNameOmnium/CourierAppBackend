@@ -6,7 +6,6 @@ import { UserRoles } from "../constants/UserRoles";
 import { DeliveryStatusEnum } from "../constants/StatusConstants";
 import { CourierSchema } from "../constants/Schemas";
 import { Collections } from "../constants/Collections";
-import { assert } from "console";
 
 const router = express.Router();
 router.use(verifyToken, verifyAdmin);
@@ -42,7 +41,7 @@ const AdminService = {
       return { error: "Error fetching all couriers" };
     }
   },
-  
+
   ActiveCustomers: async () => {
     try {
       const customerRef = db.collection("users");
@@ -216,7 +215,7 @@ const AdminService = {
         }
       }
 
-      return { count };
+      return (count);
     } catch (error) {
       console.error("Error fetching deliveries: ", error);
       return "Internal Server Error";
@@ -247,7 +246,7 @@ const AdminService = {
         }
       }
 
-      return { count };
+      return (count);
     } catch (error) {
       console.error("Error fetching deliveries: ", error);
       return "Internal Server Error";
@@ -278,7 +277,7 @@ const AdminService = {
         }
       }
 
-      return { count };
+      return (count);
     } catch (error) {
       console.error("Error fetching deliveries: ", error);
       return "Internal Server Error";

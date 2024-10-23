@@ -38,7 +38,6 @@ const db = admin.firestore();
  *                   type: string
  *                   description: Error message
  */
-
 router.get("/dashboard", async (req: any, res: any) => {
   const ACur = await AdminService.ActiveCourier();
   const ACus = await AdminService.ActiveCustomers();
@@ -260,8 +259,88 @@ router.patch("/customer/unapprove/:id", async (req: any, res: any) => {
   }
 });
 
-// router.get("customer/dashboard/:id", async (req:any, res:any) => {
-//   res.json( await AdminService.customerPendingPackage(req.params.id));
-// })
+/**
+ * @swagger
+ * /admin/customer/dashboard/{id}:
+ *   get:
+ *     summary: Get customer dashboard information
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         description: The ID of the customer
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Successful response with customer package data
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 CustomerCreatedPackage:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       packageId:
+ *                         type: string
+ *                       createdAt:
+ *                         type: string
+ *                         format: date-time
+ *                       status:
+ *                         type: string
+ *                 CustomerPendingPackage:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       packageId:
+ *                         type: string
+ *                       expectedDelivery:
+ *                         type: string
+ *                         format: date-time
+ *                       status:
+ *                         type: string
+ *                 CustomerDeliveriedPackage:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       packageId:
+ *                         type: string
+ *                       deliveredAt:
+ *                         type: string
+ *                         format: date-time
+ *                       status:
+ *                         type: string
+ *       404:
+ *         description: Customer not found
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   description: Error message
+ */
+router.get("/customer/dashboard/:id", async (req:any, res:any) => {
+  const customerCreatedPackage = await AdminService.customerCreatedPackages(req.params.id);
+  const customerPendingPackage = await AdminService.customerPendingPackages(req.params.id);
+  const customerDeliveriedPackages = await AdminService.customerDeliveriedPackages(req.params.id);
+  const respData = {
+    CustomerCreatedPackage : customerCreatedPackage,
+    CustomerPendingPackage: customerPendingPackage,
+    CustomerDeliveriedPackage: customerDeliveriedPackages
+  };
+  res.json(respData);
+})
 
 export default router;
