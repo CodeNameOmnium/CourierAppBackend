@@ -220,7 +220,7 @@ router.patch("/customer/approve/:id", async (req: any, res: any) => {
   try {
     const result = await AdminService.ApproveCustomer(req.params.id, true);
     if (result) {
-      res.status(201);
+      res.status(201).json(result);
     } else {
       res.status(500).json({ error: "Error approving customer" });
     }
@@ -257,7 +257,7 @@ router.patch("/customer/unapprove/:id", async (req: any, res: any) => {
   try {
     const result = await AdminService.ApproveCustomer(req.params.id, false);
     if (result) {
-      res.status(201);
+      res.status(201).json(result);
     } else {
       res.status(500).json({ error: "Error unapproving customer" });
     }
@@ -359,60 +359,64 @@ router.get("/customer/dashboard/:id", async (req: any, res: any) => {
  * @swagger
  * /admin/courier/dashboard/{id}:
  *   get:
- *     summary: Get courier dashboard information  
- *     tags: [Admin]  
+ *     summary: Get courier dashboard information
+ *     tags: [Admin]
  *     security:
  *       - bearerAuth: []  # Assumes you're using bearer token authentication
  *     parameters:
- *       - name: id  
- *         in: path  
- *         required: true  
- *         description: The ID of the courier  
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         description: The ID of the courier
  *         schema:
- *           type: string  
+ *           type: string
  *     responses:
  *       200:
- *         description: Successful response with courier statistics  
+ *         description: Successful response with courier statistics
  *         content:
- *           application/json:  
+ *           application/json:
  *             schema:
- *               type: object  
+ *               type: object
  *               properties:
- *                 CourierAssignCount:  
- *                   type: integer  
- *                   example: 5  
- *                 CourierDailyDeliveriedPackages:  
- *                   type: integer  
- *                   example: 3  
- *                 CourierAllTimeDeliveriedPackage:  
- *                   type: integer  
- *                   example: 100  
- *                 CourierCarryCount:  
- *                   type: integer  
- *                   example: 20  
+ *                 CourierAssignCount:
+ *                   type: integer
+ *                   example: 5
+ *                 CourierDailyDeliveriedPackages:
+ *                   type: integer
+ *                   example: 3
+ *                 CourierAllTimeDeliveriedPackage:
+ *                   type: integer
+ *                   example: 100
+ *                 CourierCarryCount:
+ *                   type: integer
+ *                   example: 20
  *       404:
- *         description: Courier not found 
+ *         description: Courier not found
  *       500:
- *         description: Internal server error  
+ *         description: Internal server error
  *         content:
- *           application/json: 
+ *           application/json:
  *             schema:
- *               type: object  
+ *               type: object
  *               properties:
  *                 error:
- *                   type: string  
- *                   description: Error message  
+ *                   type: string
+ *                   description: Error message
  */
-router.get("/courier/dashboard/:id",async (req:any,res:any) => {
-  const courierAssignCount = await AdminService.courierAssignCount(req.params.id);
-  const courierDailyDeliveriedPackage = await AdminService.courierDailyDeliveriedPackage(req.params.id);
-  const courierAllTimeDeliveriedPackage = await AdminService.courierAllTimeDeliveried(req.params.id);
+router.get("/courier/dashboard/:id", async (req: any, res: any) => {
+  const courierAssignCount = await AdminService.courierAssignCount(
+    req.params.id
+  );
+  const courierDailyDeliveriedPackage =
+    await AdminService.courierDailyDeliveriedPackage(req.params.id);
+  const courierAllTimeDeliveriedPackage =
+    await AdminService.courierAllTimeDeliveried(req.params.id);
   const courierCarryCount = await AdminService.courierCarryCount(req.params.id);
   const respData = {
     courierAssignCount,
     courierDailyDeliveriedPackage,
     courierAllTimeDeliveriedPackage,
-    courierCarryCount
+    courierCarryCount,
   };
   res.json(respData);
 });
