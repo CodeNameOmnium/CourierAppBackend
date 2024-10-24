@@ -41,6 +41,9 @@ const db = admin.firestore();
  */
 router.get("/dashboard", async (req: any, res: any) => {
   const ACur = await AdminService.ActiveCourier();
+  const assignableCur = await AdminService.assignableCourier();
+  const approvedCur = await AdminService.approvedCourier();
+  const workingCur = await AdminService.workingCourier();
   const ACus = await AdminService.ActiveCustomers();
   const AllCur = await AdminService.AllCourier();
   const compDeliveries = await AdminService.DeliveriesCompleteToday();
@@ -48,6 +51,9 @@ router.get("/dashboard", async (req: any, res: any) => {
   const pendDeliveries = await AdminService.PendingDelivery();
   const responseData = {
     ActiveCouriers: ACur.activeCouriersCount,
+    AssignableCourier: assignableCur.assignableCourier,
+    ApprovedCourier: approvedCur.count,
+    WorkingCourier: workingCur.count,
     AllCouriers: AllCur.allCouriersCount,
     ActiveCustomers: ACus.count,
     TodayCompletedDeliveries: compDeliveries.count,
@@ -402,12 +408,6 @@ router.get("/courier/dashboard/:id",async (req:any,res:any) => {
   const courierDailyDeliveriedPackage = await AdminService.courierDailyDeliveriedPackage(req.params.id);
   const courierAllTimeDeliveriedPackage = await AdminService.courierAllTimeDeliveried(req.params.id);
   const courierCarryCount = await AdminService.courierCarryCount(req.params.id);
-  // const respData = {
-  //   CourierAssignCount: courierAssignCount,
-  //   CourierDailyDeliveriedPackages: courierDailyDeliveriedPackage,
-  //   CourierAllTimeDeliveriedPackage: courierAllTimeDeliveriedPackage,
-  //   CourierCarryCount: courierCarryCount
-  // };
   const respData = {
     courierAssignCount,
     courierDailyDeliveriedPackage,

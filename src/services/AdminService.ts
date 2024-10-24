@@ -382,11 +382,11 @@ const AdminService = {
         .where("assignability", "==", true);
 
       const snapshot = await completeDeliveriesQuery.get();
-      const count = snapshot.size;
-      return { count };
+      const assignableCourier = snapshot.size;
+      return { assignableCourier };
     } catch (error) {
       console.log(error);
-      return error;
+      return {error: "fetching assignable courier."};
     }
   },
 
@@ -401,7 +401,7 @@ const AdminService = {
       return { count };
     } catch (error) {
       console.log(error);
-      return error;
+      return {error: "approved cour fetching fail."};
     }
   },
 
@@ -417,7 +417,7 @@ const AdminService = {
       return { count };
     } catch (error) {
       console.log(error);
-      return null;
+      return {"error": error};
     }
   },
 
