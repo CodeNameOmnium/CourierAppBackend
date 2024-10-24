@@ -296,7 +296,7 @@ const AdminService = {
 
       const snapshot = await completeDeliveriesQuery.get();
       const count = snapshot.size;
-      return { count };
+      return count;
     } catch (error) {
       return error;
     }
@@ -328,7 +328,7 @@ const AdminService = {
       // Teslimat sayısını al
       const count = snapshot.size;
 
-      return { count };
+      return count;
     } catch (error) {
       return error; // Hata döndür
     }
@@ -351,7 +351,7 @@ const AdminService = {
       // Teslimat sayısını al
       const count = snapshot.size;
 
-      return { count };
+      return count;
     } catch (error) {
       return error;
     }
@@ -368,7 +368,7 @@ const AdminService = {
 
       const snapshot = await completeDeliveriesQuery.get();
       const count = snapshot.size;
-      return { count };
+      return count;
     } catch (error) {
       return error;
     }

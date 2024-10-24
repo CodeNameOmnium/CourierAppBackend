@@ -351,6 +351,74 @@ router.get("/customer/dashboard/:id", async (req: any, res: any) => {
 
 /**
  * @swagger
+ * /admin/courier/dashboard/{id}:
+ *   get:
+ *     summary: Get courier dashboard information  
+ *     tags: [Admin]  
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     parameters:
+ *       - name: id  
+ *         in: path  
+ *         required: true  
+ *         description: The ID of the courier  
+ *         schema:
+ *           type: string  
+ *     responses:
+ *       200:
+ *         description: Successful response with courier statistics  
+ *         content:
+ *           application/json:  
+ *             schema:
+ *               type: object  
+ *               properties:
+ *                 CourierAssignCount:  
+ *                   type: integer  
+ *                   example: 5  
+ *                 CourierDailyDeliveriedPackages:  
+ *                   type: integer  
+ *                   example: 3  
+ *                 CourierAllTimeDeliveriedPackage:  
+ *                   type: integer  
+ *                   example: 100  
+ *                 CourierCarryCount:  
+ *                   type: integer  
+ *                   example: 20  
+ *       404:
+ *         description: Courier not found 
+ *       500:
+ *         description: Internal server error  
+ *         content:
+ *           application/json: 
+ *             schema:
+ *               type: object  
+ *               properties:
+ *                 error:
+ *                   type: string  
+ *                   description: Error message  
+ */
+router.get("/courier/dashboard/:id",async (req:any,res:any) => {
+  const courierAssignCount = await AdminService.courierAssignCount(req.params.id);
+  const courierDailyDeliveriedPackage = await AdminService.courierDailyDeliveriedPackage(req.params.id);
+  const courierAllTimeDeliveriedPackage = await AdminService.courierAllTimeDeliveried(req.params.id);
+  const courierCarryCount = await AdminService.courierCarryCount(req.params.id);
+  // const respData = {
+  //   CourierAssignCount: courierAssignCount,
+  //   CourierDailyDeliveriedPackages: courierDailyDeliveriedPackage,
+  //   CourierAllTimeDeliveriedPackage: courierAllTimeDeliveriedPackage,
+  //   CourierCarryCount: courierCarryCount
+  // };
+  const respData = {
+    courierAssignCount,
+    courierDailyDeliveriedPackage,
+    courierAllTimeDeliveriedPackage,
+    courierCarryCount
+  };
+  res.json(respData);
+});
+
+/**
+ * @swagger
  * /admin/customer/delivery/create:
  *   post:
  *     summary: Create a new delivery
