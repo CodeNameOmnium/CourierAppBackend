@@ -80,18 +80,12 @@ router.post("/signup", async (req: any, res: any) => {
 
 /**
  * @swagger
- * /auth/push-notification-token/{uid}:
+ * /auth/push-notification-token/:
  *   post:
  *     summary: Add push notification token
  *     tags: [Auth]
  *     security:
  *       - bearerAuth: []  # Assumes you're using bearer token authentication
- *     parameters:
- *       - in: path
- *         name: uid
- *         required: true
- *         schema:
- *           type: string
  *     requestBody:
  *       required: true
  *       content:
