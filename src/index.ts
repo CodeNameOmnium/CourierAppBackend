@@ -104,8 +104,10 @@ app.listen(PORT, () => {
 });
 
 import DeliveryAssign from "./managers/DeliveryAssign";
+import NotificationManager from "./managers/Notification";
 DeliveryAssign.syncAllUnassignedDeliveries().then(() => {
   DeliveryAssign.checkAllUnassignedDeliveries();
 });
 
+NotificationManager.syncTokens();
 require("./test");

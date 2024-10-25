@@ -2,6 +2,7 @@ import admin from "firebase-admin";
 import { Collections } from "../constants/Collections";
 const db = admin.firestore();
 import Expo, { ExpoPushMessage } from "expo-server-sdk";
+import { response } from "express";
 const expo = new Expo();
 
 class NotificationManager {
@@ -11,7 +12,7 @@ class NotificationManager {
     NotificationManager.Tokens = [];
     try {
       await db
-        .collection(Collections.USERS)
+        .collection(Collections.NOTIFICATION_TOKENS)
         .get()
         .then((querySnapshot) => {
           querySnapshot.forEach((doc) => {
@@ -27,8 +28,9 @@ class NotificationManager {
 
   static async addTokenData(uid: string, token: string): Promise<boolean> {
     try {
-      const tokenData = NotificationManager.Tokens.find((t) => t.uid === uid);
-      if (tokenData) {
+      console.log(NotificationManager.Tokens);
+      console.log(uid, token);
+      if (token.includes("Error")) {
         return false;
       }
 
@@ -36,7 +38,12 @@ class NotificationManager {
       const dataDoc = await dataRef.get();
 
       if (dataDoc.exists) {
-        return false;
+        const response = await NotificationManager.updateTokenData(uid, token);
+        if (response) {
+          return true;
+        } else {
+          return false;
+        }
       } else {
         await dataRef.set({
           uid,
@@ -47,6 +54,7 @@ class NotificationManager {
         return true;
       }
     } catch (error) {
+      console.log(error);
       return false;
     }
   }
