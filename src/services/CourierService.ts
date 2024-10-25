@@ -102,7 +102,7 @@ const CourierService = {
 
       const updatedDoc = await deliveryRef.get();
       const updatedDeliveryData = updatedDoc.data() as DeliverySchema;
-      const customerDoc = updatedDeliveryData?.customer?.get();
+      const customerDoc = await updatedDeliveryData?.customer?.get();
       const customer = customerDoc?.data() as CourierSchema;
       if (status === DeliveryStatusEnum.DELIVERED) {
         //@ts-ignore
