@@ -80,7 +80,7 @@ router.post("/signup", async (req: any, res: any) => {
 
 /**
  * @swagger
- * /push-notification-token/{uid}:
+ * /auth/push-notification-token/{uid}:
  *   post:
  *     summary: Add push notification token
  *     tags: [Auth]
