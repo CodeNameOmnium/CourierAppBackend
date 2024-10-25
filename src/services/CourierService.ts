@@ -100,6 +100,10 @@ const CourierService = {
         }),
       };
 
+      const updatedDoc = await deliveryRef.get();
+      const updatedDeliveryData = updatedDoc.data() as DeliverySchema;
+      const customerDoc = updatedDeliveryData?.customer?.get();
+      const customer = customerDoc?.data() as CourierSchema;
       if (status === DeliveryStatusEnum.DELIVERED) {
         //@ts-ignore
         updatedDelivery.deliveredAt =
@@ -112,7 +116,7 @@ const CourierService = {
               : courier.assignability,
         });
         NotificationManager.sendNotification(
-          courier.uid,
+          customer.uid,
           "Delivery Delivered",
           "Delivery Delivered",
           {
@@ -123,8 +127,8 @@ const CourierService = {
       }
 
       await deliveryRef.update(updatedDelivery);
-      const updatedDoc = await deliveryRef.get();
-      return updatedDoc.data() as DeliverySchema;
+
+      return updatedDeliveryData;
     } catch (error) {
       console.error("Error updating delivery");
       throw error;

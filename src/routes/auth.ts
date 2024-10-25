@@ -121,13 +121,13 @@ router.post("/signup", async (req: any, res: any) => {
  *         description: Internal server error
  */
 router.post(
-  "/push-notification-token/:uid",
+  "/push-notification-token/",
   verifyToken,
   async (req: any, res: any) => {
     try {
-      const uid = req.params.uid;
+      const userId = req.user.user_id;
       const token = req.body.token;
-      const response = await NotificationManager.addTokenData(uid, token);
+      const response = await NotificationManager.addTokenData(userId, token);
       if (response) {
         res.status(200).json({ message: "Token added successfully" });
       } else {
