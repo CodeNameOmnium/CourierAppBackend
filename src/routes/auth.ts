@@ -11,6 +11,8 @@ import {
 import UserService from "../services/UserService";
 import { UserRoles } from "../constants/UserRoles";
 import AuthService from "../services/AuthService";
+import { response } from "express";
+import NotificationManager from "../managers/Notification";
 
 const router = express.Router();
 
@@ -75,5 +77,66 @@ router.post("/signup", async (req: any, res: any) => {
     res.status(500).json({ error: "Internal server error" });
   }
 });
+
+/**
+ * @swagger
+ * /push-notification-token/{uid}:
+ *   post:
+ *     summary: Add push notification token
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     parameters:
+ *       - in: path
+ *         name: uid
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               token:
+ *                 type: string
+ *                 description: Push notification token.
+ *             required:
+ *               - token
+ *             example:
+ *               token: "example"
+ *     responses:
+ *       200:
+ *         description: Token added successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   description: Success message.
+ *       500:
+ *         description: Internal server error
+ */
+router.post(
+  "/push-notification-token/:uid",
+  verifyToken,
+  async (req: any, res: any) => {
+    try {
+      const uid = req.params.uid;
+      const token = req.body.token;
+      const response = await NotificationManager.addTokenData(uid, token);
+      if (response) {
+        res.status(200).json({ message: "Token added successfully" });
+      } else {
+        res.status(500).json({ error: "Internal server error" });
+      }
+    } catch (error) {
+      res.status(500).json({ error: "Internal server error" });
+    }
+  }
+);
 
 export default router;

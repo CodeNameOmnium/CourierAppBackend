@@ -10,6 +10,7 @@ import {
   UserSchema,
 } from "../constants/Schemas";
 import { Collections } from "../constants/Collections";
+import NotificationManager from "../managers/Notification";
 
 const router = express.Router();
 router.use(verifyToken, verifyAdmin);
@@ -131,6 +132,7 @@ const AdminService = {
       const Courier = CourierAccount.data() as CourierSchema;
       await admin.auth().deleteUser(uid);
       await CourierRef.delete();
+      NotificationManager.deleteTokenData(uid);
       return Courier;
     } catch (error) {
       console.error("Error deleting Courier:", error);

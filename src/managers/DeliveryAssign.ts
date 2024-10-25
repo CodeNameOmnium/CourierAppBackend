@@ -4,6 +4,7 @@ import { CourierSchema, DeliverySchema } from "../constants/Schemas";
 import { DeliveryStatusEnum } from "../constants/StatusConstants";
 import { UserRoles } from "../constants/UserRoles";
 import UserService from "../services/UserService";
+import NotificationManager from "./Notification";
 
 const db = admin.firestore();
 
@@ -145,6 +146,15 @@ class DeliveryAssign {
           },
         }),
       });
+
+      NotificationManager.sendNotification(
+        courierId,
+        "Yeni teslimat",
+        "Yeni bir teslimat talebi var",
+        {
+          deliveryId: deliveryId,
+        }
+      );
 
       return true;
     } catch (error) {
