@@ -134,11 +134,12 @@ const CustomerService = {
         return null;
       }
       if (delivery.courier) {
-        delivery?.courier?.update({
-          deliveries: admin.firestore.FieldValue.arrayRemove(delivery),
+        await delivery?.courier?.update({
+          deliveries: admin.firestore.FieldValue.arrayRemove(deliveryRef),
         });
       }
       await deliveryRef.delete();
+      DeliveryAssign.removeUnassignedDelivery(deliveryId);
       return delivery;
     } catch (error) {
       console.error("Error deleting delivery:", error);
