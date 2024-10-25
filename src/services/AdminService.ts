@@ -4,7 +4,11 @@ import verifyToken from "../middleware/verifyToken";
 import verifyAdmin from "../middleware/verifyAdmin";
 import { UserRoles } from "../constants/UserRoles";
 import { DeliveryStatusEnum } from "../constants/StatusConstants";
-import { CourierSchema, DeliverySchema } from "../constants/Schemas";
+import {
+  CourierSchema,
+  DeliverySchema,
+  UserSchema,
+} from "../constants/Schemas";
 import { Collections } from "../constants/Collections";
 
 const router = express.Router();
@@ -130,6 +134,20 @@ const AdminService = {
       return Courier;
     } catch (error) {
       console.error("Error deleting Courier:", error);
+      return null;
+    }
+  },
+
+  DeleteUser: async (uid: string): Promise<UserSchema | null> => {
+    try {
+      const userRef = db.collection(Collections.USERS).doc(uid);
+      const UserAccount = await userRef.get();
+      const User = UserAccount.data() as UserSchema;
+      await admin.auth().deleteUser(uid);
+      await userRef.delete();
+      return User;
+    } catch (error) {
+      console.error("Error deleting User:", error);
       return null;
     }
   },
@@ -386,7 +404,7 @@ const AdminService = {
       return { assignableCourier };
     } catch (error) {
       console.log(error);
-      return {error: "fetching assignable courier."};
+      return { error: "fetching assignable courier." };
     }
   },
 
@@ -401,7 +419,7 @@ const AdminService = {
       return { count };
     } catch (error) {
       console.log(error);
-      return {error: "approved cour fetching fail."};
+      return { error: "approved cour fetching fail." };
     }
   },
 
@@ -417,7 +435,7 @@ const AdminService = {
       return { count };
     } catch (error) {
       console.log(error);
-      return {"error": error};
+      return { error: error };
     }
   },
 

@@ -4,10 +4,12 @@ import verifyToken from "../middleware/verifyToken";
 import verifyAdmin from "../middleware/verifyAdmin";
 import AdminService from "../services/AdminService";
 import { DeliveryRequestSchema } from "../constants/Schemas";
+import CustomerService from "../services/CustomerService";
+import UserService from "../services/UserService";
+import DeliveryAssign from "../managers/DeliveryAssign";
 
 const router = express.Router();
 router.use(verifyToken, verifyAdmin);
-const db = admin.firestore();
 
 /**
  * @swagger
@@ -63,34 +65,7 @@ router.get("/dashboard", async (req: any, res: any) => {
   res.json(responseData);
 });
 
-/**
- * @swagger
- * /admin/courier/{id}:
- *   delete:
- *     summary: Delete a courier by ID
- *     security:
- *       - bearerAuth: []  # Bearer token authentication kullanıyorsanız
- *     tags:
- *       - Admin
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         description: ID of the courier to delete
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: Courier deleted successfully
- *       404:
- *         description: Courier not found
- *       500:
- *         description: Internal server error
- */
-router.delete("/courier/:id", async (req: any, res: any) => {
-  const CourierDelete = await AdminService.DeleteCourier(req.params.id);
-  res.json(CourierDelete);
-});
+////// COURIER
 
 /**
  * @swagger
@@ -194,6 +169,166 @@ router.patch("/courier/unapprove/:id", async (req: any, res: any) => {
 
 /**
  * @swagger
+ * /admin/courier/{id}:
+ *   delete:
+ *     summary: Delete a courier by ID
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         description: The ID of the courier to delete
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Courier deleted successfully
+ *       404:
+ *         description: Courier not found
+ *       500:
+ *         description: Internal server error
+ */
+router.delete("/courier/:id", async (req: any, res: any) => {
+  try {
+    const courierId = req.params.id;
+
+    const courier = await AdminService.DeleteUser(courierId);
+    if (courier) {
+      res.status(201).json(courier);
+    } else {
+      res.status(400).json({ error: "Courier not deleted" });
+    }
+  } catch (error: any) {
+    console.error("Error deleting courier:", error);
+    res.status(500).json({ error: "Error deleting Courier:" });
+  }
+});
+
+/**
+ * @swagger
+ * /admin/courier/update/{id}:
+ *   put:
+ *     summary: Update a courier by ID
+ *     description: Update a courier by ID
+ *     tags:
+ *       - Admin
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         description: The ID of the courier
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               fullname:
+ *                 type: string
+ *                 description: Updated name of the courier
+ *     responses:
+ *       200:
+ *         description: Courier updated successfully
+ *       400:
+ *         description: Invalid data
+ *       500:
+ *         description: Internal server error
+ */
+router.put("/courier/update/:id", async (req: any, res: any) => {
+  try {
+    const courierId = req.params.id;
+
+    const courierData = req.body;
+    const updatedCourier = await UserService.updateUser(courierId, courierData);
+
+    if (updatedCourier) {
+      res.status(201).json(updatedCourier);
+    } else {
+      res.status(400).json({ error: "Courier not updated" });
+    }
+  } catch (error: any) {
+    console.error("Error updating Courier:", error);
+    res.status(500).json({ error: "Error updating Courier:" });
+  }
+});
+
+/**
+ * @swagger
+ * /admin/courier/dashboard/{id}:
+ *   get:
+ *     summary: Get courier dashboard information
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         description: The ID of the courier
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Successful response with courier statistics
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 CourierAssignCount:
+ *                   type: integer
+ *                   example: 5
+ *                 CourierDailyDeliveriedPackages:
+ *                   type: integer
+ *                   example: 3
+ *                 CourierAllTimeDeliveriedPackage:
+ *                   type: integer
+ *                   example: 100
+ *                 CourierCarryCount:
+ *                   type: integer
+ *                   example: 20
+ *       404:
+ *         description: Courier not found
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   description: Error message
+ */
+router.get("/courier/dashboard/:id", async (req: any, res: any) => {
+  const courierAssignCount = await AdminService.courierAssignCount(
+    req.params.id
+  );
+  const courierDailyDeliveriedPackage =
+    await AdminService.courierDailyDeliveriedPackage(req.params.id);
+  const courierAllTimeDeliveriedPackage =
+    await AdminService.courierAllTimeDeliveried(req.params.id);
+  const courierCarryCount = await AdminService.courierCarryCount(req.params.id);
+  const respData = {
+    courierAssignCount,
+    courierDailyDeliveriedPackage,
+    courierAllTimeDeliveriedPackage,
+    courierCarryCount,
+  };
+  res.json(respData);
+});
+
+////// CUSTOMER
+
+/**
+ * @swagger
  * /admin/customer/approve/{id}:
  *   patch:
  *     summary: Approve a customer by ID
@@ -263,6 +398,101 @@ router.patch("/customer/unapprove/:id", async (req: any, res: any) => {
     }
   } catch (error) {
     res.status(500).json({ error: "Error unapproving customer" });
+  }
+});
+
+/**
+ * @swagger
+ * /admin/customer/{id}:
+ *   delete:
+ *     summary: Delete a Customer
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         description: The ID of the customer to delete
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Customer deleted successfully
+ *       404:
+ *         description: Customer not found
+ *       500:
+ *         description: Internal server error
+ */
+router.delete("/customer/:id", async (req: any, res: any) => {
+  try {
+    const customerId = req.params.id;
+
+    const customer = await AdminService.DeleteUser(customerId);
+    if (customer) {
+      res.status(201).json(customer);
+    } else {
+      res.status(400).json({ error: "Delivery not deleted" });
+    }
+  } catch (error: any) {
+    console.error("Error creating delivery:", error);
+    res.status(500).json({ error: "Error creating delivery:" });
+  }
+});
+
+/**
+ * @swagger
+ * /admin/customer/update/{id}:
+ *   put:
+ *     summary: Update a customer
+ *     description: Update a customer by ID
+ *     tags:
+ *       - Admin
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         description: The ID of the customer to update
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               companyName:
+ *                 type: string
+ *                 description: Updated name of the courier
+ *     responses:
+ *       200:
+ *         description: Customer updated successfully
+ *       400:
+ *         description: Invalid data
+ *       500:
+ *         description: Internal server error
+ */
+router.put("/customer/update/:id", async (req: any, res: any) => {
+  try {
+    const customerId = req.params.id;
+
+    const customerData = req.body;
+    const updatedCustomer = await UserService.updateUser(
+      customerId,
+      customerData
+    );
+
+    if (updatedCustomer) {
+      res.status(201).json(updatedCustomer);
+    } else {
+      res.status(400).json({ error: "Customer not updated" });
+    }
+  } catch (error: any) {
+    console.error("Error updating customer:", error);
+    res.status(500).json({ error: "Error updating customer:" });
   }
 });
 
@@ -355,75 +585,11 @@ router.get("/customer/dashboard/:id", async (req: any, res: any) => {
   res.json(respData);
 });
 
-/**
- * @swagger
- * /admin/courier/dashboard/{id}:
- *   get:
- *     summary: Get courier dashboard information
- *     tags: [Admin]
- *     security:
- *       - bearerAuth: []  # Assumes you're using bearer token authentication
- *     parameters:
- *       - name: id
- *         in: path
- *         required: true
- *         description: The ID of the courier
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: Successful response with courier statistics
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 CourierAssignCount:
- *                   type: integer
- *                   example: 5
- *                 CourierDailyDeliveriedPackages:
- *                   type: integer
- *                   example: 3
- *                 CourierAllTimeDeliveriedPackage:
- *                   type: integer
- *                   example: 100
- *                 CourierCarryCount:
- *                   type: integer
- *                   example: 20
- *       404:
- *         description: Courier not found
- *       500:
- *         description: Internal server error
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 error:
- *                   type: string
- *                   description: Error message
- */
-router.get("/courier/dashboard/:id", async (req: any, res: any) => {
-  const courierAssignCount = await AdminService.courierAssignCount(
-    req.params.id
-  );
-  const courierDailyDeliveriedPackage =
-    await AdminService.courierDailyDeliveriedPackage(req.params.id);
-  const courierAllTimeDeliveriedPackage =
-    await AdminService.courierAllTimeDeliveried(req.params.id);
-  const courierCarryCount = await AdminService.courierCarryCount(req.params.id);
-  const respData = {
-    courierAssignCount,
-    courierDailyDeliveriedPackage,
-    courierAllTimeDeliveriedPackage,
-    courierCarryCount,
-  };
-  res.json(respData);
-});
+/////// DELIVERY
 
 /**
  * @swagger
- * /admin/customer/delivery/create:
+ * /admin/delivery/create:
  *   post:
  *     summary: Create a new delivery
  *     tags: [Admin]
@@ -459,10 +625,8 @@ router.get("/courier/dashboard/:id", async (req: any, res: any) => {
  *       500:
  *         description: Internal server error
  */
-router.post("/customer/delivery/create", async (req: any, res: any) => {
+router.post("/delivery/create", async (req: any, res: any) => {
   try {
-    console.log("/customer/delivery/create");
-
     const deliveryData: DeliveryRequestSchema = req.body;
 
     // Validate incoming data
@@ -478,4 +642,190 @@ router.post("/customer/delivery/create", async (req: any, res: any) => {
     res.status(500).json({ error: "Error creating delivery:" });
   }
 });
+
+/**
+ * @swagger
+ * /admin/delivery/{id}:
+ *   delete:
+ *     summary: Delete a delivery
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         description: The ID of the delivery
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Delivery deleted successfully
+ *       404:
+ *         description: Delivery not found
+ *       500:
+ *         description: Internal server error
+ */
+router.delete("/delivery/:id", async (req: any, res: any) => {
+  try {
+    const deliveryId = req.params.id;
+
+    const delivery = await CustomerService.deleteDelivery(deliveryId);
+    if (delivery) {
+      res.status(201).json(delivery);
+    } else {
+      res.status(400).json({ error: "Delivery not deleted" });
+    }
+  } catch (error: any) {
+    console.error("Error creating delivery:", error);
+    res.status(500).json({ error: "Error creating delivery:" });
+  }
+});
+
+/**
+ * @swagger
+ * /admin/delivery/update/{id}:
+ *   put:
+ *     summary: Update a delivery
+ *     description: Updates a specific delivery by ID. Only accessible by users with the 'CUSTOMER' role.
+ *     tags:
+ *       - Admin
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         description: The ID of the delivery
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               title:
+ *                 type: string
+ *                 description: The title of the delivery.
+ *               detail:
+ *                 type: string
+ *                 description: The details of the delivery.
+ *               address:
+ *                 type: string
+ *                 description: The delivery address.
+ *               recieverName:
+ *                 type: string
+ *                 description: The name of the reciever
+ *               recieverPhone:
+ *                 type: string
+ *                 description: The phone number of the reciever
+ *             example:
+ *               title: "Book"
+ *               detail: "Book to deliver"
+ *               address: "123 Delivery St, City, Country"
+ *     responses:
+ *       200:
+ *         description: Delivery updated successfully
+ *       400:
+ *         description: Invalid data
+ *       500:
+ *         description: Internal server error
+ */
+router.put("/delivery/update/:id", async (req: any, res: any) => {
+  try {
+    const deliveryId = req.params.id;
+
+    const updatedData = req.body;
+    const updatedDelivery = await CustomerService.updateDelivery(
+      deliveryId,
+      updatedData
+    );
+
+    if (updatedDelivery) {
+      res.status(200).json(updatedDelivery);
+    } else {
+      res.status(400).json({ error: "Delivery not updated" });
+    }
+  } catch (error: any) {
+    console.error("Error updating delivery:", error);
+    res.status(500).json({ error: "Error updating delivery:" });
+  }
+});
+
+/**
+ * @swagger
+ * /admin/delivery/auto-assign/{id}:
+ *   get:
+ *     summary: Auto-assign the best courier for a delivery
+ *     description: Automatically assigns the best courier to a delivery by ID.
+ *     tags:
+ *       - Admin
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: The courier ID to auto-assign for the delivery
+ *         schema:
+ *           type: string
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     responses:
+ *       201:
+ *         description: Courier assigned successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 newDeliveryData:
+ *                   type: object
+ *                   description: The new delivery assignment data
+ *       404:
+ *         description: Delivery assignment failed (courier not found or assignment not possible)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   example: "Delivery not assigned"
+ *       401:
+ *         description: Unauthorized (if the user is not a Admin or token is invalid)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   example: "User is not a Admin"
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   example: "Error message"
+ */
+router.get("/delivery/auto-assign/:id", async (req: any, res: any) => {
+  try {
+    const newDeliveryId: string = req.params.id;
+    const newDeliveryData = await DeliveryAssign.findBestCourier(newDeliveryId);
+    if (newDeliveryData) {
+      res.status(201).json(newDeliveryData);
+    } else {
+      res.status(404).json({ error: "Delivery not assigned" });
+    }
+  } catch (error: any) {
+    console.error("Error assigning courier:", error);
+    res.status(500).json({ error: "Error assigning courier" });
+  }
+});
+
 export default router;

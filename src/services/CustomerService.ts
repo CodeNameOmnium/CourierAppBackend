@@ -73,6 +73,7 @@ const CustomerService = {
       throw error;
     }
   },
+
   // Create a new delivery request
   createDeliveryRequest: async (
     customerId: string,
@@ -134,7 +135,13 @@ const CustomerService = {
         return null;
       }
       if (delivery.courier) {
+        const courierDoc = await delivery.courier.get();
+        const courierData = courierDoc.data() as CourierSchema;
         await delivery?.courier?.update({
+          assignability:
+            courierData.deliveries.length === 5
+              ? true
+              : courierData.assignability,
           deliveries: admin.firestore.FieldValue.arrayRemove(deliveryRef),
         });
       }

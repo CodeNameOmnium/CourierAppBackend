@@ -512,8 +512,8 @@ router.put("/delivery/update/:id", async (req: any, res: any) => {
  */
 router.get("/delivery/auto-assign/:id", async (req: any, res: any) => {
   try {
-    const courierId: string = req.params.id;
-    const newDeliveryData = await DeliveryAssign.findBestCourier(courierId);
+    const deliveryId: string = req.params.id;
+    const newDeliveryData = await DeliveryAssign.findBestCourier(deliveryId);
     if (newDeliveryData) {
       res.status(201).json(newDeliveryData);
     } else {

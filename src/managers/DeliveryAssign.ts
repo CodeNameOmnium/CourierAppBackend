@@ -62,6 +62,7 @@ class DeliveryAssign {
   static async findBestCourier(deliveryId: string): Promise<boolean> {
     try {
       const usersRef = db.collection(Collections.USERS);
+      console.log(deliveryId);
 
       // Query to find couriers with status NONASSIGNED (status code 2), ordered by lastStatusUpdated (oldest first)
       const availableCouriersSnapshot = await usersRef
@@ -79,7 +80,7 @@ class DeliveryAssign {
         courier = availableCouriersSnapshot.docs[0].data() as CourierSchema;
       }
       if (courier) {
-        if (courier.deliveries.length >= DeliveryAssign.MAX_DELIVERY) {
+        if (courier?.deliveries?.length >= DeliveryAssign.MAX_DELIVERY) {
           await UserService.updateUser(courier.uid, {
             assignability: false,
           });
