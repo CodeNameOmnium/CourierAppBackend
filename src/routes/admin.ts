@@ -679,9 +679,9 @@ router.delete("/delivery/:id", async (req: any, res: any) => {
       const customer = customerDoc.data() as CustomerSchema;
       NotificationManager.sendNotification(
         customer.uid,
-        "Teslimat güncellendi",
-        delivery.title + " başlıklı teslimat güncellendi",
-        { delivery, type: NotificationTypes.UPDATED }
+        "Teslimat iptal edildi",
+        delivery.title + " başlıklı teslimat iptal edildi",
+        { delivery, type: NotificationTypes.DELETED }
       );
     }
     if (delivery) {
