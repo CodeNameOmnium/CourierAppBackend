@@ -3,10 +3,13 @@ import admin from "firebase-admin";
 import verifyToken from "../middleware/verifyToken";
 import verifyAdmin from "../middleware/verifyAdmin";
 import AdminService from "../services/AdminService";
-import { DeliveryRequestSchema } from "../constants/Schemas";
+import { CustomerSchema, DeliveryRequestSchema } from "../constants/Schemas";
 import CustomerService from "../services/CustomerService";
 import UserService from "../services/UserService";
 import DeliveryAssign from "../managers/DeliveryAssign";
+import NotificationManager, {
+  NotificationTypes,
+} from "../managers/Notification";
 
 const router = express.Router();
 router.use(verifyToken, verifyAdmin);
@@ -671,6 +674,16 @@ router.delete("/delivery/:id", async (req: any, res: any) => {
     const deliveryId = req.params.id;
 
     const delivery = await CustomerService.deleteDelivery(deliveryId);
+    if (delivery && delivery.customer) {
+      const customerDoc = await delivery.customer.get();
+      const customer = customerDoc.data() as CustomerSchema;
+      NotificationManager.sendNotification(
+        customer.uid,
+        "Teslimat güncellendi",
+        delivery.title + " başlıklı teslimat güncellendi",
+        { delivery, type: NotificationTypes.UPDATED }
+      );
+    }
     if (delivery) {
       res.status(201).json(delivery);
     } else {
@@ -820,7 +833,7 @@ router.get("/delivery/auto-assign/:id", async (req: any, res: any) => {
     if (newDeliveryData) {
       res.status(201).json(newDeliveryData);
     } else {
-      res.status(404).json({ error: "Delivery not assigned" });
+      res.status(100).json(false);
     }
   } catch (error: any) {
     console.error("Error assigning courier:", error);

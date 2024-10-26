@@ -9,6 +9,9 @@ import {
 import { UserRoles } from "../constants/UserRoles";
 import { Collections } from "../constants/Collections";
 import DeliveryAssign from "../managers/DeliveryAssign";
+import NotificationManager, {
+  NotificationTypes,
+} from "../managers/Notification";
 
 const db = admin.firestore();
 
@@ -144,9 +147,17 @@ const CustomerService = {
               : courierData.assignability,
           deliveries: admin.firestore.FieldValue.arrayRemove(deliveryRef),
         });
+        NotificationManager.sendNotification(
+          courierData.uid,
+          "Teslimat iptal edildi",
+          delivery.title + " başlıklı teslimat iptal edildi",
+          { delivery, type: NotificationTypes.DELETED }
+        );
       }
+
       await deliveryRef.delete();
       DeliveryAssign.removeUnassignedDelivery(deliveryId);
+
       return delivery;
     } catch (error) {
       console.error("Error deleting delivery:", error);
@@ -179,6 +190,16 @@ const CustomerService = {
       // Save the updated delivery data back to Firestore
       await deliveryRef.update(updatedDelivery);
 
+      if (existingDelivery?.courier) {
+        const courierDoc = await existingDelivery.courier.get();
+        const courierData = courierDoc.data() as CourierSchema;
+        NotificationManager.sendNotification(
+          courierData.uid,
+          "Teslimat iptal edildi",
+          existingDelivery.title + " başlıklı teslimat iptal edildi",
+          { existingDelivery, type: NotificationTypes.DELETED }
+        );
+      }
       const updatedDoc = await deliveryRef.get();
       return updatedDoc.data() as DeliverySchema;
     } catch (error) {

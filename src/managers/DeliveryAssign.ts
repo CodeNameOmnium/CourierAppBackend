@@ -4,7 +4,7 @@ import { CourierSchema, DeliverySchema } from "../constants/Schemas";
 import { DeliveryStatusEnum } from "../constants/StatusConstants";
 import { UserRoles } from "../constants/UserRoles";
 import UserService from "../services/UserService";
-import NotificationManager from "./Notification";
+import NotificationManager, { NotificationTypes } from "./Notification";
 
 const db = admin.firestore();
 
@@ -60,7 +60,9 @@ class DeliveryAssign {
   }
 
   //finde last updated courier
-  static async findBestCourier(deliveryId: string): Promise<boolean> {
+  static async findBestCourier(
+    deliveryId: string
+  ): Promise<DeliverySchema | boolean> {
     try {
       const usersRef = db.collection(Collections.USERS);
       console.log(deliveryId);
@@ -116,7 +118,7 @@ class DeliveryAssign {
   static async assignDelivery(
     deliveryId: string,
     courierId: string
-  ): Promise<boolean> {
+  ): Promise<DeliverySchema | boolean> {
     try {
       const deliveryRef = db.collection(Collections.DELIVERIES).doc(deliveryId);
       const courierRef = db.collection(Collections.USERS).doc(courierId);
@@ -147,16 +149,21 @@ class DeliveryAssign {
         }),
       });
 
+      const newDeliveryData = (
+        await deliveryRef.get()
+      ).data() as DeliverySchema;
+
       NotificationManager.sendNotification(
         courierId,
         "Yeni teslimat",
         "Yeni bir teslimat talebi var",
         {
-          deliveryId: deliveryId,
+          newDeliveryData,
+          type: NotificationTypes.ASSIGNED,
         }
       );
 
-      return true;
+      return newDeliveryData;
     } catch (error) {
       console.error("Error assigning courier to delivery:", error);
       return false;

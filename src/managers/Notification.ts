@@ -5,6 +5,13 @@ import Expo, { ExpoPushMessage } from "expo-server-sdk";
 import { response } from "express";
 const expo = new Expo();
 
+export enum NotificationTypes {
+  DELETED = "deleted",
+  ASSIGNED = "assigned",
+  UPDATED = "updated",
+  DELIVERED = "delivered",
+}
+
 class NotificationManager {
   static Tokens: { uid: string; token: string }[] = [];
 

@@ -4,7 +4,9 @@ import { Collections } from "../constants/Collections";
 import { DeliveryStatusEnum } from "../constants/StatusConstants";
 import UserService from "./UserService";
 import DeliveryAssign from "../managers/DeliveryAssign";
-import NotificationManager from "../managers/Notification";
+import NotificationManager, {
+  NotificationTypes,
+} from "../managers/Notification";
 
 const db = admin.firestore();
 
@@ -120,7 +122,8 @@ const CourierService = {
           "Delivery Delivered",
           "Delivery Delivered",
           {
-            deliveryId: deliveryId,
+            updatedDeliveryData,
+            type: NotificationTypes.DELIVERED,
           }
         );
         DeliveryAssign.assignFirstUnassignedDelivery();
