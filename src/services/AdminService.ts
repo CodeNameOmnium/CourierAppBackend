@@ -11,6 +11,7 @@ import {
 } from "../constants/Schemas";
 import { Collections } from "../constants/Collections";
 import NotificationManager from "../managers/Notification";
+import DeliveryAssign from "../managers/DeliveryAssign";
 
 const router = express.Router();
 router.use(verifyToken, verifyAdmin);
@@ -446,6 +447,7 @@ const AdminService = {
       const deliveryRef = db.collection("deliveries").doc();
       await deliveryRef.set({
         ...delivery,
+        id: deliveryRef.id,
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
         history: [],
         status: DeliveryStatusEnum.CREATED,
@@ -456,7 +458,10 @@ const AdminService = {
         return null;
       }
 
-      return deliveryDoc.data() as DeliverySchema;
+      const data = deliveryDoc.data() as DeliverySchema;
+      DeliveryAssign.addUnassignedDelivery(data);
+      DeliveryAssign.checkAllUnassignedDeliveries();
+      return data;
     } catch (error) {
       console.log(error);
       return null;
