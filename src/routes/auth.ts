@@ -133,4 +133,53 @@ router.post(
   }
 );
 
+/**
+ * @swagger
+ * /auth/remove-notification-token/:
+ *   delete:
+ *     summary: Remove push notification token
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     responses:
+ *       200:
+ *         description: Token removed successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   description: Success message.
+ *       404:
+ *         description: Token not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   description: Error message when token is not found.
+ *       500:
+ *         description: Internal server error
+ */
+router.delete("/remove-notification-token/", verifyToken, async (req: any, res: any) => {
+  try {
+    const userId = req.user.user_id;
+
+    // Token'ı silmek için NotificationManager'ı çağır
+    const response = await NotificationManager.deleteTokenData(userId);
+    
+    if (response) {
+      res.status(200).json({ message: "Token removed successfully" });
+    } else {
+      res.status(404).json({ error: "Token not found" });
+    }
+  } catch (error) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 export default router;
