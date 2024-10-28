@@ -159,13 +159,13 @@ router.patch("/update-assignability", async (req: any, res: any) => {
       assignability
     );
     if (updated) {
-      res.status(201).json("Delivery updated");
+      res.status(201).json(true);
     } else {
-      res.status(400).json({ error: "Delivery not updated" });
+      res.status(400).json(false);
     }
   } catch (error: any) {
     console.error("Error updating delivery:", error);
-    res.status(500).json({ error: "Error updating delivery:" });
+    res.status(500).json(false);
   }
 });
 
