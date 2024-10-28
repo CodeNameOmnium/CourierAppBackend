@@ -241,6 +241,98 @@ const CustomerService = {
       throw error;
     }
   },
+
+  getPendingDeliveries: async (
+    customerId: string,
+    limit: number,
+    lastDocId?: string
+  ): Promise<{
+    deliveries: DeliverySchema[];
+    lastVisible: FirebaseFirestore.QueryDocumentSnapshot | null;
+  }> => {
+    try {
+      const customerRef = db.collection(Collections.USERS).doc(customerId);
+
+      let query = db
+        .collection(Collections.DELIVERIES)
+        .where("customer", "==", customerRef)
+        .where("status", "!=", DeliveryStatusEnum.DELIVERED)
+        .limit(limit);
+
+      // Convert lastDocId to document reference if provided
+      if (lastDocId) {
+        const lastDoc = await db
+          .collection(Collections.DELIVERIES)
+          .doc(lastDocId)
+          .get();
+        if (lastDoc.exists) {
+          query = query.startAfter(lastDoc);
+        }
+      }
+
+      const querySnapshot = await query.get();
+      const deliveries: DeliverySchema[] = [];
+
+      querySnapshot.forEach((doc) => {
+        const delivery = doc.data() as DeliverySchema;
+        deliveries.push(delivery);
+      });
+
+      const lastVisible =
+        querySnapshot.docs[querySnapshot.docs.length - 1] || null;
+
+      return { deliveries, lastVisible };
+    } catch (error) {
+      console.error("Error fetching pending deliveries:", error);
+      throw error;
+    }
+  },
+
+  getDeliveredDeliveries: async (
+    customerId: string,
+    limit: number,
+    lastDocId?: string
+  ): Promise<{
+    deliveries: DeliverySchema[];
+    lastVisible: FirebaseFirestore.QueryDocumentSnapshot | null;
+  }> => {
+    try {
+      const customerRef = db.collection(Collections.USERS).doc(customerId);
+
+      let query = db
+        .collection(Collections.DELIVERIES)
+        .where("customer", "==", customerRef)
+        .where("status", "==", DeliveryStatusEnum.DELIVERED)
+        .limit(limit);
+
+      // If lastDocId is provided, convert it to a document reference and use for pagination
+      if (lastDocId) {
+        const lastDoc = await db
+          .collection(Collections.DELIVERIES)
+          .doc(lastDocId)
+          .get();
+        if (lastDoc.exists) {
+          query = query.startAfter(lastDoc);
+        }
+      }
+
+      const querySnapshot = await query.get();
+      const deliveries: DeliverySchema[] = [];
+
+      querySnapshot.forEach((doc) => {
+        const delivery = doc.data() as DeliverySchema;
+        deliveries.push(delivery);
+      });
+
+      const lastVisible =
+        querySnapshot.docs[querySnapshot.docs.length - 1] || null;
+
+      return { deliveries, lastVisible };
+    } catch (error) {
+      console.error("Error fetching deliveries:", error);
+      throw error;
+    }
+  },
 };
 
 export default CustomerService;

@@ -21,7 +21,9 @@ class DeliveryAssign {
       const querySnapshot = await query.get();
       querySnapshot.forEach((doc) => {
         const delivery = doc.data() as DeliverySchema;
-        DeliveryAssign.unassignedDeliveries.push(delivery);
+        if (delivery.id) {
+          DeliveryAssign.unassignedDeliveries.push(delivery);
+        }
       });
     } catch (error) {
       console.error("Error fetching deliveries:", error);

@@ -75,10 +75,6 @@ const CourierService = {
           throw new Error("Invalid delivery status.");
           break;
         }
-        case DeliveryStatusEnum.CANCELED: {
-          throw new Error("Invalid delivery status.");
-          break;
-        }
         case DeliveryStatusEnum.ASSIGNED: {
           throw new Error("Invalid delivery status.");
           break;

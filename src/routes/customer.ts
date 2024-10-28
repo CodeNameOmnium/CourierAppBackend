@@ -5,6 +5,7 @@ import { DeliverySchema } from "../constants/Schemas";
 import DeliveryAssign from "../managers/DeliveryAssign";
 import { DeliveryStatusEnum } from "../constants/StatusConstants";
 import verifyCustomer from "../middleware/verifyCustomer";
+import { Collections } from "../constants/Collections";
 
 const router = express.Router();
 
@@ -522,6 +523,174 @@ router.get("/delivery/auto-assign/:id", async (req: any, res: any) => {
   } catch (error: any) {
     console.error("Error assigning courier:", error);
     res.status(500).json({ error: "Error assigning courier" });
+  }
+});
+
+/**
+ * @swagger
+ * /pending-deliveries:
+ *   get:
+ *     summary: Retrieve paginated list of pending deliveries for a specific customer.
+ *     description: Fetches a paginated list of deliveries with any status except "DELIVERED" for a specific customer.
+ *     tags:
+ *       - Customer
+ *     parameters:
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *         required: false
+ *         description: The maximum number of deliveries to retrieve per page.
+ *       - in: query
+ *         name: lastDocId
+ *         schema:
+ *           type: string
+ *         required: false
+ *         description: The ID of the last document from the previous page, used for pagination.
+ *     responses:
+ *       200:
+ *         description: Successfully retrieved list of pending deliveries.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 deliveries:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/DeliverySchema'
+ *                 lastDocId:
+ *                   type: string
+ *                   nullable: true
+ *                   description: ID of the last document in the retrieved page, for pagination.
+ *       400:
+ *         description: Missing or invalid customerId.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *       500:
+ *         description: Error retrieving pending deliveries.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ */
+
+router.get("/pending-deliveries", async (req: any, res: any) => {
+  try {
+    const customerId = req.user.user_id;
+    const limit = parseInt(req.query.limit) || 10; // Default to 10 if limit is not provided
+    const lastDocId = req.query.lastDocId || null;
+
+    if (!customerId) {
+      return res.status(400).json({ error: "customerId is required" });
+    }
+
+    const { deliveries, lastVisible } =
+      await CustomerService.getPendingDeliveries(customerId, limit, lastDocId);
+
+    // Respond with deliveries and the ID of the last document for the next page
+    res.status(200).json({
+      deliveries,
+      lastDocId: lastVisible ? lastVisible.id : null,
+    });
+  } catch (error: any) {
+    console.error("Error retrieving pending deliveries:", error);
+    res.status(500).json({ error: "Error retrieving pending deliveries" });
+  }
+});
+
+/**
+ * @swagger
+ * /delivered-deliveries:
+ *   get:
+ *     summary: Retrieve paginated list of delivered deliveries for a specific customer.
+ *     description: Fetches a paginated list of deliveries with status "DELIVERED" for a specific customer.
+ *     tags:
+ *       - Customer
+ *     parameters:
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *         required: false
+ *         description: The maximum number of deliveries to retrieve per page.
+ *       - in: query
+ *         name: lastDocId
+ *         schema:
+ *           type: string
+ *         required: false
+ *         description: The ID of the last document from the previous page, used for pagination.
+ *     responses:
+ *       200:
+ *         description: Successfully retrieved list of delivered deliveries.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 deliveries:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/DeliverySchema'
+ *                 lastDocId:
+ *                   type: string
+ *                   nullable: true
+ *                   description: ID of the last document in the retrieved page, for pagination.
+ *       400:
+ *         description: Missing or invalid customerId.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *       500:
+ *         description: Error retrieving delivered deliveries.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ */
+
+router.get("/delivered-deliveries", async (req: any, res: any) => {
+  try {
+    const customerId = req.user.user_id;
+    const limit = parseInt(req.query.limit) || 10; // Default to 10 if limit is not provided
+    const lastDocId = req.query.lastDocId || null;
+
+    if (!customerId) {
+      return res.status(400).json({ error: "customerId is required" });
+    }
+
+    const { deliveries, lastVisible } =
+      await CustomerService.getDeliveredDeliveries(
+        customerId,
+        limit,
+        lastDocId
+      );
+
+    // Respond with deliveries and the ID of the last document for the next page
+    res.status(200).json({
+      deliveries,
+      lastDocId: lastVisible ? lastVisible.id : null,
+    });
+  } catch (error: any) {
+    console.error("Error retrieving deliveries:", error);
+    res.status(500).json({ error: "Error retrieving deliveries" });
   }
 });
 

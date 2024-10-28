@@ -80,6 +80,39 @@ router.post("/signup", async (req: any, res: any) => {
 
 /**
  * @swagger
+ * /auth/me:
+ *   get:
+ *     summary: Get current user
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     responses:
+ *       200:
+ *         description: Current user
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 user:
+ *                   type: object
+ *                   description: The object of the current user.
+ *       500:
+ *         description: Internal server error
+ */
+router.get("/me", verifyToken, async (req: any, res: any) => {
+  try {
+    const userId = req.user.user_id;
+    const user = await UserService.getUser(userId);
+    res.status(200).json(user);
+  } catch (error: any) {
+    console.error("Error retrieving user:", error);
+    res.status(500).json({ error: "Error retrieving user:" });
+  }
+});
+
+/**
+ * @swagger
  * /auth/push-notification-token/:
  *   post:
  *     summary: Add push notification token
@@ -165,21 +198,25 @@ router.post(
  *       500:
  *         description: Internal server error
  */
-router.delete("/remove-notification-token/", verifyToken, async (req: any, res: any) => {
-  try {
-    const userId = req.user.user_id;
+router.delete(
+  "/remove-notification-token/",
+  verifyToken,
+  async (req: any, res: any) => {
+    try {
+      const userId = req.user.user_id;
 
-    // Token'ı silmek için NotificationManager'ı çağır
-    const response = await NotificationManager.deleteTokenData(userId);
-    
-    if (response) {
-      res.status(200).json({ message: "Token removed successfully" });
-    } else {
-      res.status(404).json({ error: "Token not found" });
+      // Token'ı silmek için NotificationManager'ı çağır
+      const response = await NotificationManager.deleteTokenData(userId);
+
+      if (response) {
+        res.status(200).json({ message: "Token removed successfully" });
+      } else {
+        res.status(404).json({ error: "Token not found" });
+      }
+    } catch (error) {
+      res.status(500).json({ error: "Internal server error" });
     }
-  } catch (error) {
-    res.status(500).json({ error: "Internal server error" });
   }
-});
+);
 
 export default router;

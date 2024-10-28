@@ -168,4 +168,36 @@ router.patch("/update-assignability", async (req: any, res: any) => {
     res.status(500).json({ error: "Error updating delivery:" });
   }
 });
+
+/**
+ * @swagger
+ * /courier/deliveries:
+ *   get:
+ *     summary: Get assigned deliveries
+ *     tags: [Courier]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Successfully retrieved assigned deliveries
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Delivery'
+ *       500:
+ *         description: Internal server error
+ */
+router.get("/deliveries", async (req: any, res: any) => {
+  try {
+    const userId = req.user.user_id;
+    const deliveries = await CourierService.getAssignedDeliveries(userId);
+    res.status(200).json(deliveries);
+  } catch (error: any) {
+    console.error("Error retrieving deliveries:", error);
+    res.status(500).json({ error: "Error retrieving deliveries" });
+  }
+});
+
 export default router;
