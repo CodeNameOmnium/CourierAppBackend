@@ -171,6 +171,17 @@ const CourierService = {
           ...location,
         },
       });
+
+      const db = admin.database(); // Get reference to the Realtime Database using the Admin SDK
+      const courierLocationRef = db.ref("locations/" + courierId);
+
+      // Update location in Realtime Database
+      await courierLocationRef.set({
+        latitude: location.latitude,
+        longitude: location.longitude,
+        lastUpdated: new Date().toISOString(), // Or use admin.database.ServerValue.TIMESTAMP if preferred
+      });
+
       // @ts-ignore
       return courier;
     } catch (error) {
