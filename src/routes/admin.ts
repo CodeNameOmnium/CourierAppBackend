@@ -405,6 +405,49 @@ router.get("/courier/list/:listName", async (req: any, res: any) => {
   }
 });
 
+/**
+ * @swagger
+ * /admin/courier/{id}:
+ *   get:
+ *     summary: Get courier by ID
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         description: The ID of the courier
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Successful response
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/UserSchema'
+ *       400:
+ *         description: Invalid ID
+ *       500:
+ *         description: Internal server error
+ */
+router.get("/courier/:id", async (req: any, res: any) => {
+  try {
+    const courierId = req.params.id;
+
+    const courier = await UserService.getUser(courierId);
+    if (courier) {
+      res.status(200).json(courier);
+    } else {
+      res.status(400).json({ error: "Courier not found" });
+    }
+  } catch (error) {
+    console.error("Error retrieving Courier:", error);
+    res.status(500).json({ error: "Error retrieving Courier:" });
+  }
+});
+
 ////// CUSTOMER
 
 /**
@@ -741,6 +784,49 @@ router.get("/customer/list/:listName", async (req: any, res: any) => {
   }
 });
 
+/**
+ * @swagger
+ * /admin/customer/{id}:
+ *   get:
+ *     summary: Get customer by ID
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         description: The ID of the customer
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Successful response
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/UserSchema'
+ *       400:
+ *         description: Invalid ID
+ *       500:
+ *         description: Internal server error
+ */
+router.get("/customer/:id", async (req: any, res: any) => {
+  try {
+    const customerId = req.params.id;
+
+    const customer = await UserService.getUser(customerId);
+    if (customer) {
+      res.status(200).json(customer);
+    } else {
+      res.status(400).json({ error: "Customer not found" });
+    }
+  } catch (error) {
+    console.error("Error retrieving Customer:", error);
+    res.status(500).json({ error: "Error retrieving Customer:" });
+  }
+});
+
 /////// DELIVERY
 
 /**
@@ -1059,6 +1145,48 @@ router.get("/delivery/list/:listName", async (req: any, res: any) => {
   } catch (error: any) {
     console.error("Error retrieving pending deliveries:", error);
     res.status(500).json({ error: "Error retrieving pending deliveries" });
+  }
+});
+
+/**
+ * @swagger
+ * /admin/delivery/{id}:
+ *   get:
+ *     summary: Get delivery by ID
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     parameters:
+ *       - name: id
+ *         in: path
+ *         required: true
+ *         description: The ID of the delivery
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Successful response
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/UserSchema'
+ *       400:
+ *         description: Invalid ID
+ *       500:
+ *         description: Internal server error
+ */
+router.get("/delivery/:id", async (req: any, res: any) => {
+  try {
+    const deliveryId = req.params.id;
+    const delivery = await AdminService.getDelivery(deliveryId);
+    if (delivery) {
+      res.status(200).json(delivery);
+    } else {
+      res.status(400).json({ error: "Delivery not found" });
+    }
+  } catch (error) {
+    console.error("Error retrieving Delivery:", error);
+    res.status(500).json({ error: "Error retrieving Delivery:" });
   }
 });
 

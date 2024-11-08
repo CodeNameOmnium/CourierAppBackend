@@ -443,6 +443,24 @@ const AdminService = {
     }
   },
 
+  getDelivery: async (id: string) => {
+    try {
+      const deliveryRef = db.collection(Collections.DELIVERIES).doc(id);
+      const deliveryDoc = await deliveryRef.get();
+
+      if (!deliveryDoc.exists) {
+        console.error(`User with ID ${id} not found.`);
+        return null;
+      }
+
+      const delivery = deliveryDoc.data() as DeliverySchema;
+
+      return delivery;
+    } catch (error) {
+      console.log(error);
+      return null;
+    }
+  },
   createDelivery: async (delivery: Partial<DeliverySchema>) => {
     try {
       const deliveryRef = db.collection("deliveries").doc();
