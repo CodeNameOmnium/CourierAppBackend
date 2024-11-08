@@ -10,6 +10,7 @@ import DeliveryAssign from "../managers/DeliveryAssign";
 import NotificationManager, {
   NotificationTypes,
 } from "../managers/Notification";
+import { UserRoles } from "../constants/UserRoles";
 
 const router = express.Router();
 router.use(verifyToken, verifyAdmin);
@@ -328,6 +329,82 @@ router.get("/courier/dashboard/:id", async (req: any, res: any) => {
   res.json(respData);
 });
 
+/**
+ * @swagger
+ * /admin/courier/list/{listName}:
+ *   get:
+ *     summary: Get list of couriers
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     parameters:
+ *       - name: listName
+ *         in: path
+ *         required: true
+ *         description: The name of the list
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Successful response
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 list:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/UserSchema'
+ *                 lastDocId:
+ *                   type: string
+ *                   description: The ID of the last document in the list
+ *       400:
+ *         description: Invalid list name
+ *       500:
+ *         description: Internal server error
+ */
+router.get("/courier/list/:listName", async (req: any, res: any) => {
+  try {
+    const user_id = req.user.user_id;
+    const limit = parseInt(req.query.limit) || 10; // Default to 10 if limit is not provided
+    const lastDocId = req.query.lastDocId || null;
+
+    if (!user_id) {
+      return res.status(400).json({ error: "customerId is required" });
+    }
+
+    if (req.params.listName === "approved") {
+      const { list, lastVisible } = await AdminService.UserListQuery(
+        UserRoles.COURIER,
+        true,
+        limit,
+        lastDocId
+      );
+      res.status(200).json({
+        list,
+        lastDocId: lastVisible ? lastVisible.id : null,
+      });
+    } else if (req.params.listName === "unapproved") {
+      const { list, lastVisible } = await AdminService.UserListQuery(
+        UserRoles.COURIER,
+        false,
+        limit,
+        lastDocId
+      );
+      res.status(200).json({
+        list,
+        lastDocId: lastVisible ? lastVisible.id : null,
+      });
+    } else {
+      res.status(400).json({ error: "Unknown list name" });
+    }
+  } catch (error: any) {
+    console.error("Error retrieving pending deliveries:", error);
+    res.status(500).json({ error: "Error retrieving pending deliveries" });
+  }
+});
+
 ////// CUSTOMER
 
 /**
@@ -588,6 +665,82 @@ router.get("/customer/dashboard/:id", async (req: any, res: any) => {
   res.json(respData);
 });
 
+/**
+ * @swagger
+ * /admin/customer/list/{listName}:
+ *   get:
+ *     summary: Get list of customers
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     parameters:
+ *       - name: listName
+ *         in: path
+ *         required: true
+ *         description: The name of the list
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Successful response
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 list:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/UserSchema'
+ *                 lastDocId:
+ *                   type: string
+ *                   description: The ID of the last document in the list
+ *       400:
+ *         description: Invalid list name
+ *       500:
+ *         description: Internal server error
+ */
+router.get("/customer/list/:listName", async (req: any, res: any) => {
+  try {
+    const user_id = req.user.user_id;
+    const limit = parseInt(req.query.limit) || 10; // Default to 10 if limit is not provided
+    const lastDocId = req.query.lastDocId || null;
+
+    if (!user_id) {
+      return res.status(400).json({ error: "customerId is required" });
+    }
+
+    if (req.params.listName === "approved") {
+      const { list, lastVisible } = await AdminService.UserListQuery(
+        UserRoles.CUSTOMER,
+        true,
+        limit,
+        lastDocId
+      );
+      res.status(200).json({
+        list,
+        lastDocId: lastVisible ? lastVisible.id : null,
+      });
+    } else if (req.params.listName === "unapproved") {
+      const { list, lastVisible } = await AdminService.UserListQuery(
+        UserRoles.CUSTOMER,
+        false,
+        limit,
+        lastDocId
+      );
+      res.status(200).json({
+        list,
+        lastDocId: lastVisible ? lastVisible.id : null,
+      });
+    } else {
+      res.status(400).json({ error: "Unknown list name" });
+    }
+  } catch (error: any) {
+    console.error("Error retrieving pending deliveries:", error);
+    res.status(500).json({ error: "Error retrieving pending deliveries" });
+  }
+});
+
 /////// DELIVERY
 
 /**
@@ -838,6 +991,74 @@ router.get("/delivery/auto-assign/:id", async (req: any, res: any) => {
   } catch (error: any) {
     console.error("Error assigning courier:", error);
     res.status(500).json({ error: "Error assigning courier" });
+  }
+});
+
+/**
+ * @swagger
+ * /admin/delivery/list/{listName}:
+ *   get:
+ *     summary: Get list of deliveries
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     parameters:
+ *       - name: listName
+ *         in: path
+ *         required: true
+ *         description: The name of the list
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Successful response
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 list:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/UserSchema'
+ *                 lastDocId:
+ *                   type: string
+ *                   description: The ID of the last document in the list
+ *       400:
+ *         description: Invalid list name
+ *       500:
+ *         description: Internal server error
+ */
+router.get("/delivery/list/:listName", async (req: any, res: any) => {
+  try {
+    const user_id = req.user.user_id;
+    const limit = parseInt(req.query.limit) || 10; // Default to 10 if limit is not provided
+    const lastDocId = req.query.lastDocId || null;
+
+    if (!user_id) {
+      return res.status(400).json({ error: "customerId is required" });
+    }
+
+    if (req.params.listName === "pending") {
+      const { deliveries, lastVisible } =
+        await AdminService.PendingDeliveriesList(limit, lastDocId);
+      res.status(200).json({
+        deliveries,
+        lastDocId: lastVisible ? lastVisible.id : null,
+      });
+    } else if (req.params.listName === "delivered") {
+      const { deliveries, lastVisible } =
+        await AdminService.DeliveredDeliveriesList(limit, lastDocId);
+      res.status(200).json({
+        deliveries,
+        lastDocId: lastVisible ? lastVisible.id : null,
+      });
+    } else {
+      res.status(400).json({ error: "Unknown list name" });
+    }
+  } catch (error: any) {
+    console.error("Error retrieving pending deliveries:", error);
+    res.status(500).json({ error: "Error retrieving pending deliveries" });
   }
 });
 
