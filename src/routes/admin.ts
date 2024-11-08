@@ -11,6 +11,7 @@ import NotificationManager, {
   NotificationTypes,
 } from "../managers/Notification";
 import { UserRoles } from "../constants/UserRoles";
+import Search from "../services/SearchService";
 
 const router = express.Router();
 router.use(verifyToken, verifyAdmin);
@@ -1190,4 +1191,58 @@ router.get("/delivery/:id", async (req: any, res: any) => {
   }
 });
 
+/**
+ * @swagger
+ * /admin/search/customer/{search}:
+ *   get:
+ *     summary: Search for customers by search string
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     parameters:
+ *       - name: search
+ *         in: path
+ *         required: true
+ *         description: The search string to find matching customers
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: A list of customers matching the search term
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   id:
+ *                     type: string
+ *                     description: The ID of the customer
+ *                   name:
+ *                     type: string
+ *                     description: The name of the customer
+ *                   email:
+ *                     type: string
+ *                     description: The email of the customer
+ *                   role:
+ *                     type: string
+ *                     description: The role of the customer
+ *       400:
+ *         description: Invalid search term
+ *       401:
+ *         description: Unauthorized - Authentication token required
+ *       500:
+ *         description: Internal server error
+ */
+router.get("/search/customer/:search" ,async(req:any, res:any) => {
+  try {
+    const searchString = req.params.search;
+    const search = Search.getSearch(searchString,"users","searchParam",UserRoles.COURIER);
+    res.status(200).json(search);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ error: "Error retrieving Delivery:" });
+  }
+});
 export default router;

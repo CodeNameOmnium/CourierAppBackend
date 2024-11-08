@@ -1,17 +1,19 @@
 import express, { Request, Response } from 'express';
 import admin from 'firebase-admin';
+import { UserRoles } from '../constants/UserRoles';
 
 const db = admin.firestore();
 
 const Search = {
-    getSearch: async (data: string, database: string) => {
+    getSearch: async (data: string, database: string, field:string, role:number) => {
         try {
             const collectionSnapshot = await db.collection(database).get();
             console.log(`Total documents in collection: ${collectionSnapshot.size}`);
 
             const snapshot = await db.collection(database)
-                .where('title', '>=', data)
-                .where('title', '<=', data + '\uf8ff')
+                .where(field, '>=', data)
+                .where(field, '<=', data + '\uf8ff')
+                .where("role", "==", role)
                 .limit(10)
                 .get();
 

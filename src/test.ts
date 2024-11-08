@@ -20,16 +20,16 @@ import { response } from "express";
 // })
 
 // Example usage with debugging
-// async function testSearch() {
-//     // First check the collection structure
+async function testSearch() {
+//      First check the collection structure
 //     await Search.checkCollectionStructure("deliveries");
 
-//     // Then perform the search
-//     // const results = await Search.getSearch("book", "deliveries");
-//     // console.log('Search results:', results);
-// }
+//      Then perform the search
+    //   const results = await Search.getSearch("peruk", "deliveries");
+    //   console.log('Search results:', results);
+ }
 
-// testSearch();
+testSearch();
 
 // const start = new Date();
 // start.setHours(0, 0, 0, 0); // Günün başlangıcı
