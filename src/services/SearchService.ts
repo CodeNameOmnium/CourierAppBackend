@@ -8,7 +8,7 @@ const Search = {
     getSearch: async (data: string, database: string, field:string, role:number) => {
         try {
             const collectionSnapshot = await db.collection(database).get();
-            console.log(`Total documents in collection: ${collectionSnapshot.size}`);
+            //console.log(`Total documents in collection: ${collectionSnapshot.size}`);
 
             const snapshot = await db.collection(database)
                 .where(field, '>=', data)
@@ -17,13 +17,12 @@ const Search = {
                 .limit(10)
                 .get();
 
-            console.log(`Found ${snapshot.size} matching documents`);
+            //console.log(`Found ${snapshot.size} matching documents`);
 
             const results: any[] = [];
             snapshot.forEach(doc => {
                 console.log('Document data:', doc.data());
                 results.push({ 
-                    id: doc.id, 
                     ...doc.data() 
                 });
             });
@@ -39,7 +38,6 @@ const Search = {
 
                 broadSnapshot.forEach(doc => {
                     results.push({ 
-                        id: doc.id, 
                         ...doc.data() 
                     });
                 });

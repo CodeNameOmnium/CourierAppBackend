@@ -1238,7 +1238,7 @@ router.get("/delivery/:id", async (req: any, res: any) => {
 router.get("/search/customer/:search" ,async(req:any, res:any) => {
   try {
     const searchString = req.params.search;
-    const search = Search.getSearch(searchString,"users","searchParam",UserRoles.COURIER);
+    const search = await Search.getSearch(searchString,"users","searchParam",UserRoles.COURIER);
     res.status(200).json(search);
   } catch (error) {
     console.log(error);
