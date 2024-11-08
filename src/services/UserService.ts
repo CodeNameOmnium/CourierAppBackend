@@ -37,7 +37,14 @@ const UserService = {
   ): Promise<CourierSchema | CustomerSchema | AdminSchema | null> => {
     try {
       const userRef = db.collection(Collections.USERS).doc(userId);
-      await userRef.update(userData);
+      await userRef.update({
+        ...userData,
+        searchParam: (
+          userData?.fullname ||
+          userData?.companyName ||
+          ""
+        ).toLowerCase(),
+      });
       const userDoc = await userRef.get();
       const user = userDoc.data() as CourierSchema | CustomerSchema;
       return user;

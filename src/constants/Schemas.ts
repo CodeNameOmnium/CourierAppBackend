@@ -13,6 +13,7 @@ export interface DeliverySchema {
   receiverPhone: string;
   createdAt: any;
   deliveredAt?: any;
+  searchParam?: string;
   history: {
     status: DeliveryStatusEnum;
     createdAt: any;
@@ -34,6 +35,7 @@ export interface UserSchema {
   phone: string;
   role: UserRoles;
   createdAt?: any;
+  searchParam?: string;
 }
 
 export interface CourierSchema extends UserSchema {

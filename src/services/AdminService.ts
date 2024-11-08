@@ -470,6 +470,7 @@ const AdminService = {
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
         history: [],
         status: DeliveryStatusEnum.CREATED,
+        searchParam: (delivery.title || "").toString().toLowerCase(),
       });
       const deliveryDoc = await deliveryRef.get();
 
