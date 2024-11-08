@@ -44,6 +44,7 @@ const AuthService = {
             lastStatusUpdated: admin.firestore.FieldValue.serverTimestamp(),
             deliveries: [] as any[],
             location: {},
+            searchParam: userData.fullname?.toString().toLowerCase(),
           } as CourierSchema;
           break;
         case UserRoles.CUSTOMER:
@@ -56,6 +57,7 @@ const AuthService = {
             companyName: userData.companyName,
             address: userData.address,
             approved: false,
+            searchParam: userData.companyName?.toString().toLowerCase(),
           } as CustomerSchema;
           break;
       }

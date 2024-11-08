@@ -109,6 +109,8 @@ const CustomerService = {
           customer: customer,
         },
       ];
+      deliveryData.searchParam = deliveryData.title.toString().toLowerCase();
+
       await newDeliveryRef.set(deliveryData);
       deliveryId = newDeliveryRef.id;
       const deliveryDoc = await newDeliveryRef.get();
@@ -185,6 +187,9 @@ const CustomerService = {
         ...existingDelivery,
         ...updatedData, // Merge existing data with new data
         updatedAt: admin.firestore.FieldValue.serverTimestamp(), // Set updated timestamp
+        searchParam: (updatedData.title || existingDelivery.title || "")
+          .toString()
+          .toLowerCase(),
       };
 
       // Save the updated delivery data back to Firestore
@@ -195,9 +200,9 @@ const CustomerService = {
         const courierData = courierDoc.data() as CourierSchema;
         NotificationManager.sendNotification(
           courierData.uid,
-          "Teslimat iptal edildi",
-          existingDelivery.title + " başlıklı teslimat iptal edildi",
-          { existingDelivery, type: NotificationTypes.DELETED }
+          "Teslimat Güncellendi",
+          existingDelivery.title + " başlıklı teslimat güncellendi",
+          { existingDelivery, type: NotificationTypes.UPDATED }
         );
       }
       const updatedDoc = await deliveryRef.get();
