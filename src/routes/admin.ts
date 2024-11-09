@@ -1246,6 +1246,52 @@ router.get("/search/customer/:search" ,async(req:any, res:any) => {
   }
 });
 
+/**
+ * @swagger
+ * /admin/search/courier/{search}:
+ *   get:
+ *     summary: Search for couriers by a given search string
+ *     tags: [Admin]
+ *     description: This endpoint allows searching for couriers based on the provided search parameter.
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     parameters:
+ *       - in: path
+ *         name: search
+ *         required: true
+ *         description: The search string to look for couriers
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: A list of couriers matching the search criteria
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   id:
+ *                     type: integer
+ *                     description: The ID of the courier
+ *                   name:
+ *                     type: string
+ *                     description: The name of the courier
+ *                   email:
+ *                     type: string
+ *                     description: The email of the courier
+ *       500:
+ *         description: Internal server error if the search fails
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   description: Error message
+ */
 router.get("/search/courier/:search", async (req:any, res:any) => {
   try {
     const searchString = req.params.search;
@@ -1255,5 +1301,67 @@ router.get("/search/courier/:search", async (req:any, res:any) => {
     console.log(error);
     res.status(500).json({ error: "Error retrieving Delivery:" });
   }
-})
+});
+
+/**
+ * @swagger
+ * /admin/search/delivery/{search}:
+ *   get:
+ *     summary: Search for deliveries by a given search string
+ *     tags: [Admin]
+ *     security:
+ *       - bearerAuth: []  # Assumes you're using bearer token authentication
+ *     description: This endpoint allows searching for deliveries based on the provided search parameter.
+ *     parameters:
+ *       - in: path
+ *         name: search
+ *         required: true
+ *         description: The search string to look for deliveries
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: A list of deliveries matching the search criteria
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   id:
+ *                     type: integer
+ *                     description: The ID of the delivery
+ *                   status:
+ *                     type: string
+ *                     description: The current status of the delivery (e.g., "in-progress", "completed")
+ *                   delivery_date:
+ *                     type: string
+ *                     format: date-time
+ *                     description: The date and time when the delivery was made
+ *                   courier:
+ *                     type: string
+ *                     description: The name of the courier handling the delivery
+ *       500:
+ *         description: Internal server error if the search fails
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   description: Error message
+ */
+router.get("/search/delivery/:search", async (req:any, res:any) => {
+  try {
+    const searchString = req.params.search;
+    const search = await Search.getSearch(searchString,"deliveries","searchParam")
+    res.status(200).json(search);
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ error: "Error retrieving Delivery:" });
+  }
+});
+
 export default router;

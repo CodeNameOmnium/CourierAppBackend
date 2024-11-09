@@ -5,17 +5,25 @@ import { UserRoles } from '../constants/UserRoles';
 const db = admin.firestore();
 
 const Search = {
-    getSearch: async (data: string, database: string, field:string, role:number) => {
+    getSearch: async (data: string, database: string, field:string, role?:number) => {
         try {
             const collectionSnapshot = await db.collection(database).get();
             //console.log(`Total documents in collection: ${collectionSnapshot.size}`);
-
-            const snapshot = await db.collection(database)
-                .where(field, '>=', data)
-                .where(field, '<=', data + '\uf8ff')
-                .where("role", "==", role)
-                .limit(10)
-                .get();
+            let snapshot;
+            if(role){
+                snapshot = await db.collection(database)
+                    .where(field, '>=', data)
+                    .where(field, '<=', data + '\uf8ff')
+                    .where("role", "==", role)
+                    .limit(10)
+                    .get();
+            } else{
+                snapshot = await db.collection(database)
+                    .where(field, '>=', data)
+                    .where(field, '<=', data + '\uf8ff')
+                    .limit(10)
+                    .get();
+            }
 
             //console.log(`Found ${snapshot.size} matching documents`);
 
