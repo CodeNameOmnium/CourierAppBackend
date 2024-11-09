@@ -37,21 +37,41 @@ class NotificationManager {
     try {
       console.log(NotificationManager.Tokens);
       console.log(uid, token);
+
       if (token.includes("Error")) {
         return false;
       }
 
+      // Reference to the notification tokens collection
       const dataRef = db.collection(Collections.NOTIFICATION_TOKENS).doc(uid);
+
+      // Check if any other document exists with the same token but different UID
+      const tokenQuerySnapshot = await db
+        .collection(Collections.NOTIFICATION_TOKENS)
+        .where("token", "==", token)
+        .get();
+
+      if (!tokenQuerySnapshot.empty) {
+        // Iterate over the documents and delete those that have a different uid
+        tokenQuerySnapshot.forEach(async (doc) => {
+          if (doc.id !== uid) {
+            await doc.ref.delete(); // Remove the other document with the same token
+            console.log(
+              `Deleted document with uid ${doc.id} due to duplicate token`
+            );
+          }
+        });
+      }
+
+      // Now proceed with the normal logic: check if the current user's token already exists
       const dataDoc = await dataRef.get();
 
       if (dataDoc.exists) {
+        // If the document exists, update the token data
         const response = await NotificationManager.updateTokenData(uid, token);
-        if (response) {
-          return true;
-        } else {
-          return false;
-        }
+        return response ? true : false;
       } else {
+        // If the document doesn't exist, create a new one
         await dataRef.set({
           uid,
           token,
