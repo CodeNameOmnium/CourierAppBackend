@@ -6,6 +6,7 @@ import DeliveryAssign from "../managers/DeliveryAssign";
 import { DeliveryStatusEnum } from "../constants/StatusConstants";
 import verifyCustomer from "../middleware/verifyCustomer";
 import { Collections } from "../constants/Collections";
+import Search from "../services/SearchService";
 
 const router = express.Router();
 
@@ -693,5 +694,16 @@ router.get("/delivered-deliveries", async (req: any, res: any) => {
     res.status(500).json({ error: "Error retrieving deliveries" });
   }
 });
+
+router.get("/search/delivery/:search", async (req:any, res:any) => {
+  try {
+    const searchString = req.params.search;
+    const search = Search.getSearch(searchString,"deliveries","searchParam");
+    res.status(200).json(search); 
+  } catch (error) {
+    console.log(error);
+    res.status(400).json({ "Error message ": error });
+  }
+})
 
 export default router;
