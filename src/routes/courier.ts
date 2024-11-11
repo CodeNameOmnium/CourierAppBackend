@@ -21,6 +21,23 @@ router.use(verifyToken, verifyCourier);
  *           type: string
  *         required: true
  *         description: ID of the delivery to update
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               location:
+ *                 type: object
+ *                 properties:
+ *                   latitude:
+ *                     type: number
+ *                   longitude:
+ *                     type: number
+ *                 required:
+ *                   - latitude
+ *                   - longitude
  *     security:
  *       - bearerAuth: []
  *     responses:
@@ -46,11 +63,12 @@ router.patch("/deliver/:id", async (req: any, res: any) => {
   try {
     const courierId = req.user.user_id;
     const deliveryId = req.params.id;
+    const location = req.body.location;
 
-    const updatedDelivery = await CourierService.updateDeliveryStatus(
+    const updatedDelivery = await CourierService.deliver(
       courierId,
       deliveryId,
-      DeliveryStatusEnum.DELIVERED
+      location
     );
     if (updatedDelivery) {
       res.status(201).json(updatedDelivery);

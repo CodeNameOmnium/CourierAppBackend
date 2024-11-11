@@ -48,6 +48,85 @@ const CourierService = {
     }
   },
 
+  deliver: async (
+    courierId: string,
+    deliveryId: string,
+    location: any
+  ): Promise<DeliverySchema | null> => {
+    try {
+      const deliveryRef = db.collection(Collections.DELIVERIES).doc(deliveryId);
+      const deliveryDoc = await deliveryRef.get();
+      const existingDelivery = deliveryDoc.data() as DeliverySchema;
+
+      if (!deliveryDoc.exists) {
+        throw new Error("Delivery not found.");
+      } else if (existingDelivery.status === DeliveryStatusEnum.DELIVERED) {
+        throw new Error(
+          "Delivery status is already " + DeliveryStatusEnum.DELIVERED
+        );
+      }
+      const courierDoc = await existingDelivery.courier?.get();
+      const courier = courierDoc?.data() as CourierSchema;
+
+      if (courier?.uid !== courierId) {
+        throw new Error("You are not authorized to update this delivery.");
+      }
+
+      if (!location) {
+        throw new Error("Location is required.");
+      } else if (!location.latitude || !location.longitude) {
+        throw new Error("Invalid location format.");
+      }
+
+      const status = DeliveryStatusEnum.DELIVERED;
+
+      const updatedDelivery = {
+        status: status,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        history: admin.firestore.FieldValue.arrayUnion({
+          status: status,
+          createdAt: new Date(),
+          courier: {
+            uid: courier?.uid,
+            fullname: courier?.fullname,
+            location: location,
+          },
+        }),
+      };
+
+      const updatedDoc = await deliveryRef.get();
+      const updatedDeliveryData = updatedDoc.data() as DeliverySchema;
+      const customerDoc = await updatedDeliveryData?.customer?.get();
+      const customer = customerDoc?.data() as CourierSchema;
+      //@ts-ignore
+      updatedDelivery.deliveredAt =
+        admin.firestore.FieldValue.serverTimestamp();
+      await existingDelivery.courier?.update({
+        deliveries: admin.firestore.FieldValue.arrayRemove(deliveryRef),
+        assignability:
+          courier.deliveries.length === DeliveryAssign.MAX_DELIVERY
+            ? true
+            : courier.assignability,
+      });
+      NotificationManager.sendNotification(
+        customer.uid,
+        "Delivery Delivered",
+        "Delivery Delivered",
+        {
+          updatedDeliveryData,
+          type: NotificationTypes.DELIVERED,
+        }
+      );
+      DeliveryAssign.assignFirstUnassignedDelivery();
+
+      await deliveryRef.update(updatedDelivery);
+
+      return updatedDeliveryData;
+    } catch (error) {
+      console.error("Error updating delivery");
+      throw error;
+    }
+  },
   updateDeliveryStatus: async (
     courierId: string,
     deliveryId: string,
