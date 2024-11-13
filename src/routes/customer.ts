@@ -81,29 +81,29 @@ router.get("/dashboard", async (req: any, res: any) => {
     const endOfMonth = new Date(); // End of the month
 
     // Firestore queries
-    const dailyDeliveredQuery = CustomerService.DeliveriesQuery(
-      customerId,
-      DeliveryStatusEnum.DELIVERED,
-      startOfDay,
-      endOfDay
-    );
+    const dailyDeliveredQuery = CustomerService.DeliveriesQuery({
+      customerId: customerId,
+      status: DeliveryStatusEnum.DELIVERED,
+      startDate: startOfDay,
+      endDate: endOfDay,
+    });
 
-    const monthlyDeliveredQuery = CustomerService.DeliveriesQuery(
-      customerId,
-      DeliveryStatusEnum.DELIVERED,
-      startOfMonth,
-      endOfMonth
-    );
+    const monthlyDeliveredQuery = CustomerService.DeliveriesQuery({
+      customerId: customerId,
+      status: DeliveryStatusEnum.DELIVERED,
+      startDate: startOfMonth,
+      endDate: endOfMonth,
+    });
 
-    const allTimeDeliveredQuery = CustomerService.DeliveriesQuery(
-      customerId,
-      DeliveryStatusEnum.DELIVERED
-    );
+    const allTimeDeliveredQuery = CustomerService.DeliveriesQuery({
+      customerId: customerId,
+      status: DeliveryStatusEnum.DELIVERED,
+    });
 
-    const pendingQuery = CustomerService.DeliveriesQuery(
-      customerId,
-      DeliveryStatusEnum.CREATED
-    );
+    const pendingQuery = CustomerService.DeliveriesQuery({
+      customerId: customerId,
+      notStatus: DeliveryStatusEnum.DELIVERED,
+    });
 
     // Execute all queries in parallel
     const [dailyDelivered, monthlyDelivered, allTimeDelivered, pending] =
@@ -113,7 +113,6 @@ router.get("/dashboard", async (req: any, res: any) => {
         allTimeDeliveredQuery,
         pendingQuery,
       ]);
-
     // Construct response data
     const responseData = {
       dailyDeliveredCount: dailyDelivered.size || 0,
@@ -695,15 +694,15 @@ router.get("/delivered-deliveries", async (req: any, res: any) => {
   }
 });
 
-router.get("/search/delivery/:search", async (req:any, res:any) => {
+router.get("/search/delivery/:search", async (req: any, res: any) => {
   try {
     const searchString = req.params.search;
-    const search = Search.getSearch(searchString,"deliveries","searchParam");
-    res.status(200).json(search); 
+    const search = Search.getSearch(searchString, "deliveries", "searchParam");
+    res.status(200).json(search);
   } catch (error) {
     console.log(error);
     res.status(400).json({ "Error message ": error });
   }
-})
+});
 
 export default router;

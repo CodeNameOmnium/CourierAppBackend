@@ -16,14 +16,23 @@ import NotificationManager, {
 const db = admin.firestore();
 
 const CustomerService = {
-  DeliveriesQuery: async (
-    customerId: string,
-    status: DeliveryStatusEnum,
-    startDate?: Date,
-    endDate?: Date
-  ): Promise<any> => {
+  DeliveriesQuery: async ({
+    customerId,
+    status,
+    startDate,
+    endDate,
+    notStatus,
+  }: {
+    customerId: string;
+    status?: DeliveryStatusEnum;
+    startDate?: Date;
+    endDate?: Date;
+    notStatus?: DeliveryStatusEnum;
+  }): Promise<any> => {
     if (!customerId) return { error: "Internal server error customerId" };
-    if (status === undefined) return { error: "Internal server error status" };
+    if (status === undefined && notStatus === undefined)
+      return { error: "Internal server error status" };
+    console.log(customerId, status, startDate, endDate, notStatus);
 
     try {
       const customerRef = db.collection(Collections.USERS).doc(customerId);
@@ -44,6 +53,10 @@ const CustomerService = {
           .where("status", "==", status)
           .where("deliveredAt", ">=", startTimestamp)
           .where("deliveredAt", "<=", endTimestamp);
+      } else if (notStatus) {
+        compDeliveriesQuery = deliveriesRef
+          .where("customer", "==", customerRef)
+          .where("status", "!=", notStatus);
       } else {
         compDeliveriesQuery = deliveriesRef
           .where("customer", "==", customerRef)
@@ -53,7 +66,7 @@ const CustomerService = {
       const snapshot = await compDeliveriesQuery.get();
       return snapshot;
     } catch (error) {
-      console.error("Query error:", error); // Log error for debugging
+      console.log("Query error:", error); // Log error for debugging
       return { error: "Internal server error" };
     }
   },
