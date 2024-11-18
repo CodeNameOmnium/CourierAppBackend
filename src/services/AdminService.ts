@@ -11,7 +11,9 @@ import {
   UserSchema,
 } from "../constants/Schemas";
 import { Collections } from "../constants/Collections";
-import NotificationManager from "../managers/Notification";
+import NotificationManager, {
+  NotificationTypes,
+} from "../managers/Notification";
 import DeliveryAssign from "../managers/DeliveryAssign";
 
 const router = express.Router();
@@ -169,6 +171,14 @@ const AdminService = {
       const Courier = CourierAccount.data() as CourierSchema;
       Courier.approved = true;
       await CourierRef.update({ approved: true });
+      NotificationManager.sendNotification(
+        uid,
+        "Onaylandı",
+        "Kullanıcı hesabınız onaylandı. Kullanmaya başlayabilirisiniz.",
+        {
+          type: NotificationTypes.APPROVED,
+        }
+      );
       return Courier;
     } catch (error) {
       console.log(error);
@@ -189,6 +199,14 @@ const AdminService = {
       const Courier = CourierAccount.data() as CourierSchema;
       Courier.approved = false;
       await CourierRef.update({ approved: false });
+      NotificationManager.sendNotification(
+        uid,
+        "Hesap onayı iptal edildi",
+        "Kullanıcı hesabınız onaylanmadı. Kullanmaya başlayamazsınız.",
+        {
+          type: NotificationTypes.UNAPPROVED,
+        }
+      );
       return Courier;
     } catch (error) {
       console.log(error);

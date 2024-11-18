@@ -401,8 +401,8 @@ router.get("/courier/list/:listName", async (req: any, res: any) => {
       res.status(400).json({ error: "Unknown list name" });
     }
   } catch (error: any) {
-    console.error("Error retrieving pending deliveries:", error);
-    res.status(500).json({ error: "Error retrieving pending deliveries" });
+    console.error("Error retrieving  couriers:", error);
+    res.status(500).json({ error: "Error retrievig couriers" });
   }
 });
 
@@ -780,8 +780,8 @@ router.get("/customer/list/:listName", async (req: any, res: any) => {
       res.status(400).json({ error: "Unknown list name" });
     }
   } catch (error: any) {
-    console.error("Error retrieving pending deliveries:", error);
-    res.status(500).json({ error: "Error retrieving pending deliveries" });
+    console.error("Error retrieving customer list:", error);
+    res.status(500).json({ error: "Error retrieving customer list" });
   }
 });
 
@@ -1235,10 +1235,15 @@ router.get("/delivery/:id", async (req: any, res: any) => {
  *       500:
  *         description: Internal server error
  */
-router.get("/search/customer/:search" ,async(req:any, res:any) => {
+router.get("/search/customer/:search", async (req: any, res: any) => {
   try {
     const searchString = req.params.search;
-    const search = await Search.getSearch(searchString,"users","searchParam",UserRoles.CUSTOMER);
+    const search = await Search.getSearch(
+      searchString,
+      "users",
+      "searchParam",
+      UserRoles.CUSTOMER
+    );
     res.status(200).json(search);
   } catch (error) {
     console.log(error);
@@ -1292,10 +1297,15 @@ router.get("/search/customer/:search" ,async(req:any, res:any) => {
  *                   type: string
  *                   description: Error message
  */
-router.get("/search/courier/:search", async (req:any, res:any) => {
+router.get("/search/courier/:search", async (req: any, res: any) => {
   try {
     const searchString = req.params.search;
-    const search = await Search.getSearch(searchString,"users","searchParam",UserRoles.COURIER);
+    const search = await Search.getSearch(
+      searchString,
+      "users",
+      "searchParam",
+      UserRoles.COURIER
+    );
     res.status(200).json(search);
   } catch (error) {
     console.log(error);
@@ -1353,10 +1363,14 @@ router.get("/search/courier/:search", async (req:any, res:any) => {
  *                   type: string
  *                   description: Error message
  */
-router.get("/search/delivery/:search", async (req:any, res:any) => {
+router.get("/search/delivery/:search", async (req: any, res: any) => {
   try {
     const searchString = req.params.search;
-    const search = await Search.getSearch(searchString,"deliveries","searchParam")
+    const search = await Search.getSearch(
+      searchString,
+      "deliveries",
+      "searchParam"
+    );
     res.status(200).json(search);
   } catch (error) {
     console.log(error);

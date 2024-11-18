@@ -10,6 +10,8 @@ export enum NotificationTypes {
   ASSIGNED = "assigned",
   UPDATED = "updated",
   DELIVERED = "delivered",
+  APPROVED = "approved",
+  UNAPPROVED = "unapproved",
 }
 
 class NotificationManager {
