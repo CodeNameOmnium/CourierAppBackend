@@ -21,12 +21,12 @@ router.use(verifyToken, verifyAdmin);
 const db = admin.firestore();
 
 const AdminService = {
-  ActiveCourier: async () => {
+  ApprovedCouriers: async () => {
     try {
       const couriersRef = db.collection("users");
       const couriersQuery = couriersRef
         .where("role", "==", UserRoles.COURIER)
-        .where("assignable", "==", true);
+        .where("approved", "==", true);
       const snapshot = await couriersQuery.get();
       const activeCouriersCount = snapshot.size; // Aktif kurye sayısını al
 

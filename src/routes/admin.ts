@@ -47,9 +47,9 @@ router.use(verifyToken, verifyAdmin);
  *                   description: Error message
  */
 router.get("/dashboard", async (req: any, res: any) => {
-  const ACur = await AdminService.ActiveCourier();
+  const ACur = await AdminService.ApprovedCouriers();
   const assignableCur = await AdminService.assignableCourier();
-  const approvedCur = await AdminService.approvedCourier();
+  const approvedCur = await AdminService.ApprovedCouriers();
   const workingCur = await AdminService.workingCourier();
   const ACus = await AdminService.ActiveCustomers();
   const AllCur = await AdminService.AllCourier();
@@ -57,16 +57,17 @@ router.get("/dashboard", async (req: any, res: any) => {
   const AllCompDeliveries = await AdminService.AllCompDeliveries();
   const pendDeliveries = await AdminService.PendingDelivery();
   const responseData = {
-    ActiveCouriers: ACur.activeCouriersCount,
+    ApprovedCouriers: ACur.activeCouriersCount,
     AssignableCourier: assignableCur.assignableCourier,
-    ApprovedCourier: approvedCur.count,
+    ApprovedCourier: approvedCur.activeCouriersCount,
     WorkingCourier: workingCur.count,
     AllCouriers: AllCur.allCouriersCount,
-    ActiveCustomers: ACus.count,
+    ApprovedCustomers: ACus.count,
     TodayCompletedDeliveries: compDeliveries.count,
     AllCompletedDeliveries: AllCompDeliveries.count,
     PendingDeliveries: pendDeliveries.count,
   };
+
   res.json(responseData);
 });
 
