@@ -113,11 +113,10 @@ const AdminService = {
   PendingDelivery: async () => {
     try {
       const deliveriesRef = db.collection("deliveries");
-      const pendDeliveriesQuery = deliveriesRef.where(
-        "status",
-        "==",
-        DeliveryStatusEnum.CREATED
-      );
+      const pendDeliveriesQuery = deliveriesRef.where("status", "in", [
+        DeliveryStatusEnum.CREATED,
+        DeliveryStatusEnum.ASSIGNED,
+      ]);
 
       const snapshot = await pendDeliveriesQuery.get();
       const count = snapshot.size;
