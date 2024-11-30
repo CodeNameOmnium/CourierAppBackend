@@ -1,5 +1,9 @@
 import admin from "firebase-admin";
-import { CourierSchema, DeliverySchema } from "../constants/Schemas";
+import {
+  CourierSchema,
+  CustomerSchema,
+  DeliverySchema,
+} from "../constants/Schemas";
 import { Collections } from "../constants/Collections";
 import { DeliveryStatusEnum } from "../constants/StatusConstants";
 import UserService from "./UserService";
@@ -225,10 +229,17 @@ const CourierService = {
         .where("status", "==", DeliveryStatusEnum.ASSIGNED);
       const querySnapshot = await query.get();
       const deliveries: DeliverySchema[] = [];
-      querySnapshot.forEach((doc) => {
+      for (const doc of querySnapshot.docs) {
         const delivery = doc.data() as DeliverySchema;
+        if (delivery.customer) {
+          const customerDoc = await delivery.customer.get();
+          if (customerDoc.exists) {
+            delivery.customer = customerDoc.data() as CustomerSchema;
+          }
+        }
         deliveries.push(delivery);
-      });
+      }
+
       return deliveries;
     } catch (error) {
       console.error("Error fetching deliveries:", error);
