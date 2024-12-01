@@ -82,6 +82,7 @@ class DeliveryAssign {
 
       if (!availableCouriersSnapshot.empty) {
         // If there is a courier with NONASSIGNED status, get the first one
+
         courier = availableCouriersSnapshot.docs[0].data() as CourierSchema;
       }
       if (courier) {
@@ -126,6 +127,7 @@ class DeliveryAssign {
       const courierRef = db.collection(Collections.USERS).doc(courierId);
       const courier = (await courierRef.get()).data() as CourierSchema;
       await courierRef.update({
+        lastStatusUpdated: admin.firestore.FieldValue.serverTimestamp(),
         deliveries: admin.firestore.FieldValue.arrayUnion(deliveryRef),
         assignability:
           courier?.deliveries?.length + 1 === DeliveryAssign.MAX_DELIVERY
