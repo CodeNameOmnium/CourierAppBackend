@@ -100,8 +100,13 @@ const CourierService = {
 
       const updatedDoc = await deliveryRef.get();
       const updatedDeliveryData = updatedDoc.data() as DeliverySchema;
-      const customerDoc = await updatedDeliveryData?.customer?.get();
-      const customer = customerDoc?.data() as CourierSchema;
+
+      var customer: CustomerSchema | null = null;
+      if (updatedDeliveryData?.customer) {
+        const customerDoc = await updatedDeliveryData?.customer?.get();
+        customer = customerDoc?.data() as CustomerSchema;
+      }
+
       //@ts-ignore
       updatedDelivery.deliveredAt =
         admin.firestore.FieldValue.serverTimestamp();
@@ -112,15 +117,17 @@ const CourierService = {
             ? true
             : courier.assignability,
       });
-      NotificationManager.sendNotification(
-        customer.uid,
-        "Delivery Delivered",
-        "Delivery Delivered",
-        {
-          updatedDeliveryData,
-          type: NotificationTypes.DELIVERED,
-        }
-      );
+      if (customer?.uid) {
+        NotificationManager.sendNotification(
+          customer?.uid,
+          "Teslimat iletildi",
+          updatedDeliveryData.title,
+          {
+            updatedDeliveryData,
+            type: NotificationTypes.DELIVERED,
+          }
+        );
+      }
       DeliveryAssign.assignFirstUnassignedDelivery();
 
       await deliveryRef.update(updatedDelivery);
@@ -180,11 +187,13 @@ const CourierService = {
           },
         }),
       };
-
+      var customer: CustomerSchema | null = null;
       const updatedDoc = await deliveryRef.get();
       const updatedDeliveryData = updatedDoc.data() as DeliverySchema;
-      const customerDoc = await updatedDeliveryData?.customer?.get();
-      const customer = customerDoc?.data() as CourierSchema;
+      if (updatedDeliveryData?.customer) {
+        const customerDoc = await updatedDeliveryData?.customer?.get();
+        customer = customerDoc?.data() as CustomerSchema;
+      }
       if (status === DeliveryStatusEnum.DELIVERED) {
         //@ts-ignore
         updatedDelivery.deliveredAt =
@@ -196,15 +205,19 @@ const CourierService = {
               ? true
               : courier.assignability,
         });
-        NotificationManager.sendNotification(
-          customer.uid,
-          "Delivery Delivered",
-          "Delivery Delivered",
-          {
-            updatedDeliveryData,
-            type: NotificationTypes.DELIVERED,
-          }
-        );
+
+        if (customer?.uid) {
+          NotificationManager.sendNotification(
+            customer?.uid,
+            "Teslimat iletildi",
+            updatedDeliveryData.title,
+            {
+              updatedDeliveryData,
+              type: NotificationTypes.DELIVERED,
+            }
+          );
+        }
+
         DeliveryAssign.assignFirstUnassignedDelivery();
       }
 

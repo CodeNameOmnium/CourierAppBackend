@@ -8,6 +8,9 @@ class VerifyCourier {
   static tokens: { token: string; user: CourierSchema }[] = [];
 
   static addToken(token: string, user: CourierSchema) {
+    VerifyCourier.tokens = VerifyCourier.tokens.filter(
+      (t) => t.token !== token
+    );
     VerifyCourier.tokens.unshift({ token, user });
     if (VerifyCourier.tokens.length > 20) {
       // Remove the oldest token

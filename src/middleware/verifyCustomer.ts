@@ -8,6 +8,9 @@ class VerifyCustomer {
   static tokens: { token: string; user: CustomerSchema }[] = [];
 
   static addToken(token: string, user: CustomerSchema) {
+    VerifyCustomer.tokens = VerifyCustomer.tokens.filter(
+      (t) => t.token !== token
+    );
     VerifyCustomer.tokens.unshift({ token, user });
     if (VerifyCustomer.tokens.length > 20) {
       // Remove the oldest token
