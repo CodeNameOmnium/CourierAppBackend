@@ -79,9 +79,8 @@ const AdminService = {
       const deliveriesRef = db.collection("deliveries");
       const compDeliveriesQuery = deliveriesRef
         .where("status", "==", DeliveryStatusEnum.DELIVERED) // Teslimat durumu
-        .where("deliveriedAt", ">=", start)
-        .where("deliveriedAt", "<=", end);
-
+        .where("deliveredAt", ">=", start)
+        .where("deliveredAt", "<=", end);
       const snapshot = await compDeliveriesQuery.get();
       const count = snapshot.size; // Bugün tamamlanan teslimat sayısını al
 
@@ -515,6 +514,7 @@ const AdminService = {
       let query = db
         .collection(Collections.DELIVERIES)
         .where("status", "!=", DeliveryStatusEnum.DELIVERED)
+        .orderBy("createdAt", "desc")
         .limit(limit);
 
       // Convert lastDocId to document reference if provided
@@ -557,6 +557,7 @@ const AdminService = {
       let query = db
         .collection(Collections.DELIVERIES)
         .where("status", "==", DeliveryStatusEnum.DELIVERED)
+        .orderBy("createdAt", "desc")
         .limit(limit);
 
       // If lastDocId is provided, convert it to a document reference and use for pagination
@@ -602,6 +603,7 @@ const AdminService = {
         .collection(Collections.USERS)
         .where("approved", "==", approved)
         .where("role", "==", userRole)
+        .orderBy("createdAt", "desc")
         .limit(limit);
 
       // If lastDocId is provided, convert it to a document reference and use for pagination

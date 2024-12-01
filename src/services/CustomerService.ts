@@ -275,6 +275,7 @@ const CustomerService = {
         .collection(Collections.DELIVERIES)
         .where("customer", "==", customerRef)
         .where("status", "!=", DeliveryStatusEnum.DELIVERED)
+        .orderBy("createdAt", "desc")
         .limit(limit);
 
       // Convert lastDocId to document reference if provided
@@ -321,6 +322,7 @@ const CustomerService = {
         .collection(Collections.DELIVERIES)
         .where("customer", "==", customerRef)
         .where("status", "==", DeliveryStatusEnum.DELIVERED)
+        .orderBy("createdAt", "desc")
         .limit(limit);
 
       // If lastDocId is provided, convert it to a document reference and use for pagination

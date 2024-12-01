@@ -239,7 +239,8 @@ const CourierService = {
       const query = db
         .collection(Collections.DELIVERIES)
         .where("courier", "==", courierRef)
-        .where("status", "==", DeliveryStatusEnum.ASSIGNED);
+        .where("status", "==", DeliveryStatusEnum.ASSIGNED)
+        .orderBy("createdAt", "desc");
       const querySnapshot = await query.get();
       const deliveries: DeliverySchema[] = [];
       for (const doc of querySnapshot.docs) {
