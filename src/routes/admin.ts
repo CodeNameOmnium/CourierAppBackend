@@ -12,6 +12,7 @@ import NotificationManager, {
 } from "../managers/Notification";
 import { UserRoles } from "../constants/UserRoles";
 import Search from "../services/SearchService";
+import { DeliveryStatusEnum } from "../constants/StatusConstants";
 
 const router = express.Router();
 router.use(verifyToken, verifyAdmin);
@@ -328,7 +329,8 @@ router.get("/courier/dashboard/:id", async (req: any, res: any) => {
     courierAllTimeDeliveriedPackage,
     courierCarryCount,
   };
-  res.json(respData);
+
+  res.status(200).json(respData);
 });
 
 /**
@@ -694,20 +696,45 @@ router.put("/customer/update/:id", async (req: any, res: any) => {
  *                   description: Error message
  */
 router.get("/customer/dashboard/:id", async (req: any, res: any) => {
-  const customerCreatedPackage = await AdminService.customerCreatedPackages(
-    req.params.id
-  );
-  const customerPendingPackage = await AdminService.customerPendingPackages(
-    req.params.id
-  );
-  const customerDeliveriedPackages =
-    await AdminService.customerDeliveriedPackages(req.params.id);
-  const respData = {
-    CustomerCreatedPackage: customerCreatedPackage,
-    CustomerPendingPackage: customerPendingPackage,
-    CustomerDeliveriedPackage: customerDeliveriedPackages,
-  };
-  res.json(respData);
+  try {
+    const customerId = req.params.id; // Assuming user is authenticated and customer ID is available in `req.user`
+
+    // Get current date for daily and monthly filters
+    const now = new Date();
+    const startOfDay = new Date(now);
+    startOfDay.setHours(0, 0, 0, 0); // Start of today
+    const endOfDay = new Date(now);
+
+    // Firestore queries
+    const dailyDeliveredQuery = await CustomerService.DeliveriesQuery({
+      customerId: customerId,
+      status: DeliveryStatusEnum.DELIVERED,
+      startDate: startOfDay,
+      endDate: endOfDay,
+    });
+
+    const allTimeDeliveredQuery = await CustomerService.DeliveriesQuery({
+      customerId: customerId,
+      status: DeliveryStatusEnum.DELIVERED,
+    });
+
+    const pendingQuery = await CustomerService.DeliveriesQuery({
+      customerId: customerId,
+      notStatus: DeliveryStatusEnum.DELIVERED,
+    });
+
+    // Construct response data
+    const responseData = {
+      dailyDeliveredCount: dailyDeliveredQuery.size || 0,
+      allTimeDeliveredCount: allTimeDeliveredQuery.size || 0,
+      pendingCount: pendingQuery.size || 0,
+    };
+
+    // Send response
+    res.status(200).json(responseData);
+  } catch (error) {
+    res.status(500).json({ error: "Error in /dashboard route" });
+  }
 });
 
 /**

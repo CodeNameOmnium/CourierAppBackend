@@ -83,6 +83,15 @@ const CustomerService = {
       }
 
       const delivery = deliveryDoc.data() as DeliverySchema;
+      if (delivery.courier) {
+        const courierDoc = await delivery.courier.get();
+        const courier = courierDoc.data() as CourierSchema;
+
+        delivery.courier = {
+          fullname: courier.fullname,
+          phone: courier.phone,
+        };
+      }
       return delivery;
     } catch (error) {
       console.error("Error fetching delivery:", error);
@@ -351,6 +360,58 @@ const CustomerService = {
     } catch (error) {
       console.error("Error fetching deliveries:", error);
       throw error;
+    }
+  },
+
+  getSearch: async (
+    data: string,
+    database: string,
+    field: string,
+    userId: string
+  ) => {
+    try {
+      const customerRef = db.collection(Collections.USERS).doc(userId);
+      //console.log(`Total documents in collection: ${collectionSnapshot.size}`);
+      let snapshot;
+      snapshot = await db
+        .collection(database)
+        .where(field, ">=", data)
+        .where(field, "<=", data + "\uf8ff")
+        .where("customer", "==", customerRef)
+        .limit(10)
+        .get();
+
+      //console.log(`Found ${snapshot.size} matching documents`);
+
+      const results: any[] = [];
+      snapshot.forEach((doc) => {
+        const data = doc.data();
+        results.push(data);
+      });
+
+      return results;
+    } catch (error) {
+      console.error("Search error:", error);
+      return "Bir hata var.";
+    }
+  },
+
+  checkCollectionStructure: async (database: string) => {
+    try {
+      const snapshot = await db.collection(database).limit(1).get();
+
+      if (!snapshot.empty) {
+        const sampleDoc = snapshot.docs[0];
+        console.log("Sample document structure:", {
+          id: sampleDoc.id,
+          data: sampleDoc.data(),
+          fields: Object.keys(sampleDoc.data()),
+        });
+      } else {
+        console.log("Collection is empty");
+      }
+    } catch (error) {
+      console.error("Error checking collection:", error);
     }
   },
 };
