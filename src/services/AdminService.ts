@@ -149,6 +149,12 @@ const AdminService = {
       const User = UserAccount.data() as UserSchema;
       await admin.auth().deleteUser(uid);
       await userRef.delete();
+
+      //delete courier data from realtime database
+      const realtimedb = admin.database();
+      const courierLocationRef = realtimedb.ref("locations/" + uid);
+      courierLocationRef.remove();
+
       return User;
     } catch (error) {
       console.error("Error deleting User:", error);

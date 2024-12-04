@@ -27,7 +27,9 @@ class NotificationManager {
           querySnapshot.forEach((doc) => {
             const token = doc.data().token;
             const uid = doc.data().uid;
-            NotificationManager.Tokens.push({ uid, token });
+            if (uid) {
+              NotificationManager.Tokens.push({ uid, token });
+            }
           });
         });
     } catch (error) {
@@ -37,9 +39,6 @@ class NotificationManager {
 
   static async addTokenData(uid: string, token: string): Promise<boolean> {
     try {
-      console.log(NotificationManager.Tokens);
-      console.log(uid, token);
-
       if (token.includes("Error")) {
         return false;
       }
