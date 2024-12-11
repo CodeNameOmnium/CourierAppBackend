@@ -163,20 +163,22 @@ const CustomerService = {
       }
       if (delivery.courier) {
         const courierDoc = await delivery.courier.get();
-        const courierData = courierDoc.data() as CourierSchema;
-        await delivery?.courier?.update({
-          assignability:
-            courierData.deliveries.length === 5
-              ? true
-              : courierData.assignability,
-          deliveries: admin.firestore.FieldValue.arrayRemove(deliveryRef),
-        });
-        NotificationManager.sendNotification(
-          courierData.uid,
-          "Teslimat iptal edildi",
-          delivery.title + " başlıklı teslimat iptal edildi",
-          { delivery, type: NotificationTypes.DELETED }
-        );
+        if (courierDoc.exists) {
+          const courierData = courierDoc.data() as CourierSchema;
+          await delivery?.courier?.update({
+            assignability:
+              courierData.deliveries.length === 5
+                ? true
+                : courierData.assignability,
+            deliveries: admin.firestore.FieldValue.arrayRemove(deliveryRef),
+          });
+          NotificationManager.sendNotification(
+            courierData.uid,
+            "Teslimat iptal edildi",
+            delivery.title + " başlıklı teslimat iptal edildi",
+            { delivery, type: NotificationTypes.DELETED }
+          );
+        }
       }
 
       await deliveryRef.delete();
