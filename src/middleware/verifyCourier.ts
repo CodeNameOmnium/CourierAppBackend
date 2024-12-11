@@ -1,11 +1,16 @@
-// middleware/verifyToken.ts
 import { Response, NextFunction } from "express";
 import UserService from "../services/UserService";
 import { UserRoles } from "../constants/UserRoles";
 import { CourierSchema } from "../constants/Schemas";
 
 class VerifyCourier {
+  // Existing static tokens array
   static tokens: { token: string; user: CourierSchema }[] = [];
+
+  // Rate limiting data structure
+  private static courierRequestLogs: Map<string, number[]> = new Map();
+
+  // Existing methods (addToken, removeToken, getToken) remain the same...
 
   static addToken(token: string, user: CourierSchema) {
     VerifyCourier.tokens = VerifyCourier.tokens.filter(
@@ -13,7 +18,6 @@ class VerifyCourier {
     );
     VerifyCourier.tokens.unshift({ token, user });
     if (VerifyCourier.tokens.length > 20) {
-      // Remove the oldest token
       VerifyCourier.tokens.shift();
     }
   }
@@ -29,7 +33,37 @@ class VerifyCourier {
     return VerifyCourier.tokens.find((t) => t.token === token);
   }
 
+  // New method to check and enforce rate limiting
+  static checkRateLimit(userId: string): boolean {
+    const now = Date.now();
+    const oneMinuteAgo = now - 60000; // 1 minute in milliseconds
+
+    // Get or initialize request log for this user
+    const userRequests = this.courierRequestLogs.get(userId) || [];
+
+    // Filter out requests older than 1 minute
+    const recentRequests = userRequests.filter(
+      (timestamp) => timestamp > oneMinuteAgo
+    );
+
+    // Check if number of recent requests exceeds limit
+    if (recentRequests.length >= 10) {
+      return false; // Rate limit exceeded
+    }
+
+    // Add current request timestamp
+    recentRequests.push(now);
+    this.courierRequestLogs.set(userId, recentRequests);
+
+    return true;
+  }
+
   static async verifyToken(token: string, userId: string): Promise<boolean> {
+    // First, check rate limiting
+    if (!this.checkRateLimit(userId)) {
+      return false; // Rate limit exceeded
+    }
+
     const tokenData = VerifyCourier.getToken(token);
 
     if (tokenData?.user?.role === UserRoles.COURIER) {
@@ -68,12 +102,24 @@ const verifyCourier = async (
     if (verified) {
       next();
     } else {
-      return res.status(401).json({ error: "User is not a approved courier" });
+      console.log(
+        "Rate limit exceeded or user is not an approved courier",
+        req?.user?.user_id,
+        "Maximum 10 requests allowed per minute"
+      );
+
+      return res.status(429).json({
+        error: "Rate limit exceeded or user is not an approved courier",
+        message: "Maximum 10 requests allowed per minute",
+      });
     }
   } catch (error) {
     console.error("Token verification error:", error);
-    return res.status(401).json({ error: "User is not a approved courier" });
+    return res.status(401).json({
+      error: "User is not a approved courier",
+      message: "Authentication failed",
+    });
   }
 };
 
-export default verifyCourier; // Change module export to ES6 syntax
+export default verifyCourier;
