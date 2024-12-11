@@ -129,11 +129,18 @@ const AdminService = {
   DeleteCourier: async (uid: string): Promise<CourierSchema | null> => {
     try {
       const CourierRef = db.collection(Collections.USERS).doc(uid);
-
       const CourierAccount = await CourierRef.get();
       const Courier = CourierAccount.data() as CourierSchema;
+      if (Courier.deliveries.length > 0) {
+        return null;
+      }
       await admin.auth().deleteUser(uid);
       await CourierRef.delete();
+
+      const realtimedb = admin.database();
+      const courierLocationRef = realtimedb.ref("locations/" + uid);
+      courierLocationRef.remove();
+
       NotificationManager.deleteTokenData(uid);
       return Courier;
     } catch (error) {

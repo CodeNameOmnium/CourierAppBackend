@@ -201,7 +201,7 @@ router.delete("/courier/:id", async (req: any, res: any) => {
   try {
     const courierId = req.params.id;
 
-    const courier = await AdminService.DeleteUser(courierId);
+    const courier = await AdminService.DeleteCourier(courierId);
     if (courier) {
       res.status(201).json(courier);
     } else {
