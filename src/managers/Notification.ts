@@ -146,6 +146,7 @@ class NotificationManager {
     data: any
   ) {
     try {
+      return;
       const messages = [];
 
       const response = await NotificationManager.getToken(uid);
