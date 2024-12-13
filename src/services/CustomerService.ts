@@ -172,12 +172,14 @@ const CustomerService = {
                 : courierData.assignability,
             deliveries: admin.firestore.FieldValue.arrayRemove(deliveryRef),
           });
-          NotificationManager.sendNotification(
-            courierData.uid,
-            "Teslimat iptal edildi",
-            delivery.title + " başlıklı teslimat iptal edildi",
-            { delivery, type: NotificationTypes.DELETED }
-          );
+          if (delivery.status !== DeliveryStatusEnum.DELIVERED) {
+            NotificationManager.sendNotification(
+              courierData.uid,
+              "Teslimat iptal edildi",
+              delivery.title + " başlıklı teslimat iptal edildi",
+              { delivery, type: NotificationTypes.DELETED }
+            );
+          }
         }
       }
 
