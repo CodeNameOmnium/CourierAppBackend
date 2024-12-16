@@ -2,6 +2,8 @@ import { Response, NextFunction } from "express";
 import UserService from "../services/UserService";
 import { UserRoles } from "../constants/UserRoles";
 import { CourierSchema } from "../constants/Schemas";
+const COURIER_REQUEST_LIMIT = process.env.COURIER_REQUEST_LIMIT || "30";
+console.log("COURIER_REQUEST_LIMIT : ", COURIER_REQUEST_LIMIT);
 
 class VerifyCourier {
   // Existing static tokens array
@@ -47,7 +49,7 @@ class VerifyCourier {
     );
 
     // Check if number of recent requests exceeds limit
-    if (recentRequests.length >= 20) {
+    if (recentRequests.length >= parseInt(COURIER_REQUEST_LIMIT)) {
       return false; // Rate limit exceeded
     }
 
@@ -105,12 +107,13 @@ const verifyCourier = async (
       console.log(
         "Rate limit exceeded or user is not an approved courier",
         req?.user?.user_id,
-        "Maximum 20 requests allowed per minute"
+        "Maximum " + COURIER_REQUEST_LIMIT + " requests allowed per minute"
       );
 
       return res.status(429).json({
         error: "Rate limit exceeded or user is not an approved courier",
-        message: "Maximum 20 requests allowed per minute",
+        message:
+          "Maximum " + COURIER_REQUEST_LIMIT + " requests allowed per minute",
       });
     }
   } catch (error) {
