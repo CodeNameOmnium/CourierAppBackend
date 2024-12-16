@@ -47,7 +47,7 @@ class VerifyCourier {
     );
 
     // Check if number of recent requests exceeds limit
-    if (recentRequests.length >= 10) {
+    if (recentRequests.length >= 20) {
       return false; // Rate limit exceeded
     }
 
@@ -105,12 +105,12 @@ const verifyCourier = async (
       console.log(
         "Rate limit exceeded or user is not an approved courier",
         req?.user?.user_id,
-        "Maximum 10 requests allowed per minute"
+        "Maximum 20 requests allowed per minute"
       );
 
       return res.status(429).json({
         error: "Rate limit exceeded or user is not an approved courier",
-        message: "Maximum 10 requests allowed per minute",
+        message: "Maximum 20 requests allowed per minute",
       });
     }
   } catch (error) {
